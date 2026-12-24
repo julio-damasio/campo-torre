@@ -125,12 +125,12 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
   /* ---------- registro ---------- */
   function telaForm(momento) {
     S.momento = momento; S.foto = null; S.geo = null;
-    var lib = momento === 'Liberação';
+    var lib = momento === 'Liberação', ret = momento === 'Retorno';
     tela('<button class="back" type="button" id="vol">‹ Voltar</button>' +
       '<div><label for="idv">Número da viagem</label><input id="idv" type="tel" inputmode="numeric" autocomplete="off" placeholder="1027121226" maxlength="12"><p class="hint">Rota e data juntas, só números. Ex.: rota 1027 em 12/12/26 = 1027121226.</p></div>' +
       '<div id="msg"></div>' +
       '<div class="cam" id="cam"><video id="vid" playsinline muted autoplay></video><img id="prev" class="hide" alt="Foto tirada"><div class="msg" id="camMsg">Abrindo a câmera…</div></div>' +
-      '<button id="tirar" class="btn p" type="button" disabled>' + (lib ? 'Tirar foto do lacre' : momento === 'Retorno' ? 'Tirar foto da chegada' : 'Tirar foto da doca') + '</button>' +
+      '<button id="tirar" class="btn p" type="button" disabled>' + (lib || ret ? 'Tirar foto do lacre' : 'Tirar foto da doca') + '</button>' +
       '<div id="lacreBox" class="hide"><label for="lacre">Número do lacre</label><input id="lacre" type="text" inputmode="text" autocomplete="off" maxlength="40"><p class="hint" id="lacreDica"></p></div>' +
       '<div class="row hide" id="acoes"><button id="refazer" class="btn" type="button">Refazer</button><button id="enviar" class="btn p" type="button">Enviar</button></div>',
       lib ? 'Liberação do baú' : momento === 'Retorno' ? 'Chegada de volta ao CD' : 'Chegada na doca');
@@ -165,7 +165,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
         document.getElementById('prev').classList.remove('hide'); document.getElementById('vid').classList.add('hide'); camMsg('');
         tirar.classList.add('hide'); document.getElementById('acoes').classList.remove('hide');
         parar();
-        if (lib) lerLacre(limpa);
+        if (lib || ret) lerLacre(limpa);
       }, function (e) { camMsg(''); tirar.disabled = false; msg(e); });
     });
     document.getElementById('refazer').addEventListener('click', function () { telaForm(momento); });
@@ -179,7 +179,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
       S.canvas.toBlob(function (blob) {
         var fr = new FileReader();
         fr.onload = function () {
-          api({ acao: 'enviar', token: S.token, momento: momento, id_viagem: idv.value, lacre: lib ? lac : '', foto: String(fr.result).split(',')[1],
+          api({ acao: 'enviar', token: S.token, momento: momento, id_viagem: idv.value, lacre: lib || ret ? lac : '', foto: String(fr.result).split(',')[1],
                 latitude: S.geo.latitude, longitude: S.geo.longitude, precisao_m: S.geo.accuracy, cliente_ms: S.quando }).then(function (j) {
             S.enviando = false;
             if (j.ok) return pronto(j.servidor_em, idv.value, momento);
