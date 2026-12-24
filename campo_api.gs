@@ -90,7 +90,7 @@ function assinaturaImagem(b) {
 }
 
 function enviar(p, usuario) {
-  var momento = p.momento === 'Liberação' ? 'Liberação' : p.momento === 'Encosta' ? 'Encosta' : '';
+  var momento = p.momento === 'Liberação' ? 'Liberação' : p.momento === 'Encosta' ? 'Encosta' : p.momento === 'Retorno' ? 'Retorno' : '';
   var idv = String(p.id_viagem || '').replace(/\s+/g, '');
   var lacre = String(p.lacre || '').replace(/[^0-9A-Za-z-]/g, '').slice(0, 40);
   var lat = Number(p.latitude), lon = Number(p.longitude), prec = Number(p.precisao_m);
@@ -109,7 +109,7 @@ function enviar(p, usuario) {
   try {
   var agora = new Date();
   var carimbo = Utilities.formatDate(agora, 'America/Sao_Paulo', 'dd/MM/yyyy HH:mm:ss');
-  var nome = (momento === 'Liberação' ? 'lacre' : 'doca') + '_' + idv + '_' + Utilities.formatDate(agora, 'America/Sao_Paulo', 'yyyyMMdd-HHmmss') + '.jpg';
+  var nome = (momento === 'Liberação' ? 'lacre' : momento === 'Retorno' ? 'retorno' : 'doca') + '_' + idv + '_' + Utilities.formatDate(agora, 'America/Sao_Paulo', 'yyyyMMdd-HHmmss') + '.jpg';
   var arq = DriveApp.getFolderById(props().getProperty('PASTA_ID')).createFile(Utilities.newBlob(bytes, 'image/jpeg', nome));
   var cliente = Number(p.cliente_ms) || 0;
   var desvio = cliente ? Math.round((cliente - agora.getTime()) / 1000) : '';

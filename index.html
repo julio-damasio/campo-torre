@@ -117,7 +117,8 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
   function telaHome() {
     tela('<p class="hint">Toque no que você vai registrar agora.</p>' +
       '<button class="btn big" type="button" data-m="Encosta">Cheguei na doca<small>Foto da doca, com horário e local</small></button>' +
-      '<button class="btn big" type="button" data-m="Liberação">Liberação do baú<small>Foto do lacre, com horário e local</small></button>', 'O que registrar?');
+      '<button class="btn big" type="button" data-m="Liberação">Liberação do baú<small>Foto do lacre, com horário e local</small></button>' +
+      '<button class="btn big" type="button" data-m="Retorno">Cheguei de volta ao CD<small>Foto da chegada, com horário e local</small></button>', 'O que registrar?');
     $t.querySelectorAll('[data-m]').forEach(function (b) { b.addEventListener('click', function () { telaForm(b.getAttribute('data-m')); }); });
   }
 
@@ -129,10 +130,10 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
       '<div><label for="idv">Número da viagem</label><input id="idv" type="tel" inputmode="numeric" autocomplete="off" placeholder="1027121226" maxlength="12"><p class="hint">Rota e data juntas, só números. Ex.: rota 1027 em 12/12/26 = 1027121226.</p></div>' +
       '<div id="msg"></div>' +
       '<div class="cam" id="cam"><video id="vid" playsinline muted autoplay></video><img id="prev" class="hide" alt="Foto tirada"><div class="msg" id="camMsg">Abrindo a câmera…</div></div>' +
-      '<button id="tirar" class="btn p" type="button" disabled>' + (lib ? 'Tirar foto do lacre' : 'Tirar foto da doca') + '</button>' +
+      '<button id="tirar" class="btn p" type="button" disabled>' + (lib ? 'Tirar foto do lacre' : momento === 'Retorno' ? 'Tirar foto da chegada' : 'Tirar foto da doca') + '</button>' +
       '<div id="lacreBox" class="hide"><label for="lacre">Número do lacre</label><input id="lacre" type="text" inputmode="text" autocomplete="off" maxlength="40"><p class="hint" id="lacreDica"></p></div>' +
       '<div class="row hide" id="acoes"><button id="refazer" class="btn" type="button">Refazer</button><button id="enviar" class="btn p" type="button">Enviar</button></div>',
-      lib ? 'Liberação do baú' : 'Chegada na doca');
+      lib ? 'Liberação do baú' : momento === 'Retorno' ? 'Chegada de volta ao CD' : 'Chegada na doca');
     document.getElementById('vol').addEventListener('click', telaHome);
     var idv = document.getElementById('idv'), tirar = document.getElementById('tirar');
     idv.addEventListener('input', function () { idv.value = idv.value.replace(/\D/g, ''); });
@@ -158,7 +159,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
         c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
         var limpa = document.createElement('canvas'); limpa.width = c.width; limpa.height = c.height; limpa.getContext('2d').drawImage(c, 0, 0);
         var quando = agora();
-        carimbar(c, [fmt(quando), (lib ? 'LIBERAÇÃO · viagem ' : 'DOCA · viagem ') + idv.value, g.latitude.toFixed(5) + ', ' + g.longitude.toFixed(5) + '  (±' + Math.round(g.accuracy) + ' m)']);
+        carimbar(c, [fmt(quando), (lib ? 'LIBERAÇÃO · viagem ' : momento === 'Retorno' ? 'RETORNO · viagem ' : 'DOCA · viagem ') + idv.value, g.latitude.toFixed(5) + ', ' + g.longitude.toFixed(5) + '  (±' + Math.round(g.accuracy) + ' m)']);
         S.geo = g; S.quando = quando; S.canvas = c;
         document.getElementById('prev').src = c.toDataURL('image/jpeg', 0.5);
         document.getElementById('prev').classList.remove('hide'); document.getElementById('vid').classList.add('hide'); camMsg('');

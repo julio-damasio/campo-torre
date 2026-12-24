@@ -1,8 +1,8 @@
 # Campo · registro do motorista (doca e lacre)
 
-Página para o celular: `https://julio-damasio.github.io/campo-torre/`
+Página para o celular do manobrista: `https://julio-damasio.github.io/campo-torre/`
 
-O motorista entra com usuário e senha, escolhe **Cheguei na doca** ou **Liberação do baú**, digita o número da viagem e tira a foto na hora (só pela câmera). A foto sai com horário e local escritos nela. Na liberação, a página lê o número do lacre na foto e o motorista só confere. O Monitoramento justifica atraso dentro da Torre; o motorista não preenche checklist, PGR nem atraso.
+O manobrista entra com usuário e senha, escolhe **Cheguei na doca** ou **Liberação do baú** ou **Cheguei de volta ao CD**, digita o número da viagem e tira a foto na hora (só pela câmera). A foto sai com horário e local escritos nela. Na liberação, a página lê o número do lacre na foto e o motorista só confere. O Monitoramento justifica atraso dentro da Torre; o motorista não preenche checklist, PGR nem atraso.
 
 O horário vale o do servidor do Google (a página corrige o relógio do celular e o script guarda a diferença em `desvio_s`).
 
