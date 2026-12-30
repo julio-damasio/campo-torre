@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#001F40">
 <meta name="robots" content="noindex,nofollow">
 <title>Campo · Imediato</title>
@@ -11,39 +11,55 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#001F40;--green:#00AA80;--gray:#DADADA;--blue:#3D7DCA;--mint:#6FD3B5;--muted:#596D83;--border:#E1E6ED;--chip:#D5DCE6;--panel:#F5F5F5;
---green-text:#007A5C;--green-tint:#E0F5F0;--danger:#B3261E;--danger-tint:#FBEAE9;--link:#2F5FA3;--link-tint:#E6EEF8;--r:10px;--font:'Prompt',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
-*{box-sizing:border-box}html{color-scheme:light}
-body{margin:0;background:var(--panel);color:var(--navy);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+:root{--navy:#001F40;--green:#00AA80;--gray:#DADADA;--blue:#3D7DCA;--mint:#6FD3B5;--muted:#596D83;--border:#E1E6ED;--chip:#D5DCE6;--panel:#F5F5F5;--card:#fff;--ink:#001F40;
+--green-text:#007A5C;--green-tint:#E0F5F0;--danger:#B3261E;--danger-tint:#FBEAE9;--link:#2F5FA3;--link-tint:#E6EEF8;--amb:#FFF3DC;--ambi:#7A4F00;--r:10px;--font:'Prompt',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+@media(prefers-color-scheme:dark){:root{--panel:#0b1420;--card:#14202f;--ink:#e8eef5;--muted:#9fb0c3;--border:#26364a;--chip:#33465e;--green-text:#2fd1a6;--green-tint:#12362e;--danger:#ff9c9c;--danger-tint:#3a1d1d;--link:#8fb8f0;--link-tint:#17283d;--amb:#3a2e12;--ambi:#ffd27a}
+.btn.p{color:#04251d}}
+*{box-sizing:border-box}html{color-scheme:light dark}
+body{margin:0;background:var(--panel);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 h1,h2,p{margin:0}button,input{font-family:inherit}
-.app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;background:#fff;display:flex;flex-direction:column;border-left:1px solid var(--border);border-right:1px solid var(--border)}
+.app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--card);display:flex;flex-direction:column;border-left:1px solid var(--border);border-right:1px solid var(--border)}
 .top{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .top b{font-weight:600;font-size:1.15rem;letter-spacing:-.01em}.top b i{font-style:normal;color:var(--mint)}
 .top span{font-size:14px;color:#C7D0DC}
 .top button{background:none;border:1px solid #1A3F6B;color:#C7D0DC;border-radius:8px;padding:4px 10px;font-size:14px;min-height:32px;cursor:pointer}
 .tri{display:flex;height:4px}.tri span{flex:1}.tri span:nth-child(1){background:var(--green)}.tri span:nth-child(2){background:var(--gray)}.tri span:nth-child(3){background:var(--blue)}
-main{flex:1;padding:24px 16px calc(env(safe-area-inset-bottom,0px) + 24px);display:flex;flex-direction:column;gap:16px}
-.tt{font-size:1.4rem;line-height:1.25;font-weight:600;letter-spacing:-.01em;outline:none}
-.tt::after{content:"";display:block;width:28px;height:3px;background:var(--green);margin-top:12px}
+.faixa{text-align:center;font-size:14px;padding:6px 12px;font-weight:600}
+.faixa.ens{background:var(--amb);color:var(--ambi)}.faixa.off{background:var(--danger-tint);color:var(--danger)}
+main{flex:1;padding:20px 16px calc(env(safe-area-inset-bottom,0px) + 24px);display:flex;flex-direction:column;gap:14px}
+.tt{font-size:1.35rem;line-height:1.25;font-weight:600;letter-spacing:-.01em;outline:none}
+.tt::after{content:"";display:block;width:28px;height:3px;background:var(--green);margin-top:10px}
 .hint{font-size:14px;color:var(--muted)}
 label{display:block;font-weight:500;margin-bottom:4px}
-input[type=text],input[type=password],input[type=tel]{width:100%;font:500 18px var(--font);padding:12px 14px;border:1.5px solid var(--chip);border-radius:var(--r);min-height:52px;color:var(--navy);background:#fff}
+input[type=text],input[type=password],input[type=tel]{width:100%;font:500 18px var(--font);padding:12px 14px;border:1.5px solid var(--chip);border-radius:var(--r);min-height:52px;color:var(--ink);background:var(--card)}
+input.placa{text-transform:uppercase;letter-spacing:2px;font-size:22px}
 input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
-.btn{font:600 17px var(--font);min-height:56px;border-radius:var(--r);border:1.5px solid var(--chip);background:#fff;color:var(--navy);cursor:pointer;padding:12px 16px;width:100%;text-align:center}
+.btn{font:600 17px var(--font);min-height:56px;border-radius:var(--r);border:1.5px solid var(--chip);background:var(--card);color:var(--ink);cursor:pointer;padding:12px 16px;width:100%;text-align:center}
 .btn.p{background:var(--green-text);border-color:var(--green-text);color:#fff}
 .btn:disabled{background:var(--panel);border-color:var(--border);color:var(--muted);cursor:not-allowed}
-.btn.big{text-align:left;padding:18px 16px;min-height:84px}.btn.big small{display:block;font-weight:400;font-size:14px;color:var(--muted);margin-top:2px}
-.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn.big{text-align:left;padding:16px;min-height:78px}.btn.big small{display:block;font-weight:400;font-size:14px;color:var(--muted);margin-top:2px}
+.btn.big.feito{border-color:var(--green-text)}
+.btn:focus-visible,.lin:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .err{background:var(--danger-tint);color:var(--danger);border-left:4px solid var(--danger);border-radius:8px;padding:10px 14px;font-size:15px}
 .info{background:var(--link-tint);color:var(--link);border-radius:8px;padding:10px 14px;font-size:15px}
-.ok{background:var(--green-tint);border-left:5px solid var(--green);border-radius:12px;padding:18px}
-.ok b{color:var(--green-text);font-size:1.15rem}.ok p{margin-top:4px;color:var(--navy)}
+.ok{background:var(--green-tint);border-left:5px solid var(--green);border-radius:12px;padding:16px}
+.ok b{color:var(--green-text);font-size:1.1rem}.ok p{margin-top:4px}
 .cam{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center}
 .cam video{width:100%;height:100%;object-fit:cover;display:block}.cam img{width:100%;height:100%;object-fit:contain;display:block}
 .cam .msg{position:absolute;inset:auto 8px 8px 8px;background:rgba(0,31,64,.82);color:#fff;font-size:14px;padding:6px 10px;border-radius:8px}
 .hide{display:none!important}
 .row{display:flex;gap:12px}.row>*{flex:1}
 .back{background:none;border:0;color:var(--link);font:500 16px var(--font);padding:4px 0;min-height:40px;text-align:left;cursor:pointer;align-self:flex-start}
+.lin{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;font:inherit;cursor:pointer;min-height:64px}
+.lin b{font-size:1.1rem;letter-spacing:1px}.lin .m{font-size:13px;color:var(--muted)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--border);color:var(--muted);margin-left:4px;white-space:nowrap}
+.tag.ok{background:var(--green-tint);color:var(--green-text)}.tag.w{background:var(--amb);color:var(--ambi)}
+.cd{font-size:13px;font-weight:600;color:var(--muted);margin-top:4px}
+.passo{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--border);border-radius:12px;padding:12px 14px}
+.passo .dot{width:24px;height:24px;border-radius:99px;border:2px solid var(--chip);flex:none;margin-top:2px;text-align:center;font-size:14px;line-height:20px}
+.passo.feito .dot{background:var(--green-text);border-color:var(--green-text);color:#fff}.passo.agora{border-color:var(--green-text)}
+.passo .btn{margin-top:10px}
+.fila{font-size:14px;color:var(--ambi);background:var(--amb);border-radius:8px;padding:8px 12px}
 @media(prefers-reduced-motion:no-preference){main{animation:in .2s ease-out}@keyframes in{from{opacity:.3;transform:translateY(4px)}}}
 </style>
 </head>
@@ -51,7 +67,8 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
 <div class="app">
   <header class="top"><b>imediato<i>.</i> campo</b><span id="quem"></span><button id="sair" class="hide" type="button">Sair</button></header>
   <div class="tri" aria-hidden="true"><span></span><span></span><span></span></div>
-  <p id="aviso" class="info hide" style="border-radius:0;text-align:center">Modo teste: nada é enviado.</p>
+  <p id="aviso" class="faixa off hide">Modo teste: nada é enviado.</p>
+  <p id="ens" class="faixa ens hide">ENSAIO · esta viagem é de teste e não entra na Torre</p>
   <main id="tela" aria-live="polite"></main>
 </div>
 <script src="config.js"></script>
@@ -59,43 +76,69 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
 (function () {
   'use strict';
   var URL_API = (window.CAMPO_CONFIG && CAMPO_CONFIG.API_URL) || '';
-  var TESTE = !URL_API;   // sem endereço do script: modo teste (nunca por link)
-  var TZ = 'America/Sao_Paulo', KEY = 'campo_sessao';
-  var S = { token: '', usuario: '', desvio: 0, momento: '', stream: null, foto: null, geo: null, enviando: false };
+  var TESTE = !URL_API;   // sem endereço do script: modo teste, com dados fictícios, nunca envia
+  var TZ = 'America/Sao_Paulo', KEY = 'campo_sessao_v2', FILA = 'campo_fila_v2';
+  var S = { token: '', usuario: '', papel: '', lista: [], hoje: '', atualizado: '', sel: '', desvio: 0, stream: null, geo: null, cap: null, fila: [], enviando: false, timer: null };
   var $t = document.getElementById('tela');
 
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
   function agora() { return Date.now() + S.desvio; }
   function fmt(ms, so) {
-    var o = so ? { timeStyle: 'medium' } : { dateStyle: 'short', timeStyle: 'medium' };
+    var o = so ? { hour: '2-digit', minute: '2-digit' } : { dateStyle: 'short', timeStyle: 'medium' };
     return new Intl.DateTimeFormat('pt-BR', Object.assign({ timeZone: TZ }, o)).format(new Date(ms)).replace(',', '');
   }
+  function hoje() { return fmt(Date.now()).slice(0, 10); }
+
+  /* ---------- rede ---------- */
+  function mock(c) {
+    var d = hoje(), v = function (id, cd, rota, p1, p2, lojas, ens) { return { id: id, cd: cd, rota: rota, placa_i: p1, placa_ii: p2, prev: '06:00', ensaio: !!ens, lojas: lojas.map(function (l, i) { return { ordem: i + 1, loja: l }; }), feitos: [] }; };
+    S.mockV = S.mockV || [v('1027301226', 'CDJ', '1027', 'ABC1D23', '', ['Loja 101', 'Loja 102', 'Loja 103']), v('9301226', 'CDS', '9', 'DEF4G56', 'XYZ9K88', ['Loja 201', 'Loja 202'], true), v('1151301226', 'CDA', '1151', 'GHI7J89', '', ['Loja 301'])];
+    if (c.acao === 'login') return { ok: true, token: 'teste', papel: 'manobrista', servidor_ms: Date.now() };
+    if (c.acao === 'entrar_placa') return S.mockV.some(function (x) { return x.placa_i === c.placa || x.placa_ii === c.placa; }) ? { ok: true, token: 'teste', papel: 'motorista', placa: c.placa } : { ok: false, erro: 'sem_viagem' };
+    if (c.acao === 'viagens') return { ok: true, hoje: d, atualizado_em: d + ' 11:50:00', viagens: S.mockV.filter(function (x) { return S.papel === 'manobrista' || x.placa_i === S.usuario.slice(6) || x.placa_ii === S.usuario.slice(6); }) };
+    if (c.acao === 'enviar') { var x = S.mockV.filter(function (y) { return y.id === c.id_viagem; })[0]; x.feitos.push({ tipo: c.tipo, ordem: c.ordem || 0, lacre: c.lacre || '', hora: fmt(Date.now(), true) }); return { ok: true, servidor_em: fmt(Date.now()) }; }
+    return { ok: true, servidor_ms: Date.now() };
+  }
   function api(corpo) {
-    if (TESTE) return Promise.resolve(corpo.acao === 'login' ? { ok: true, token: 'teste', servidor_ms: Date.now() } : corpo.acao === 'ping' ? { ok: true, servidor_ms: Date.now() } : { ok: true, servidor_em: fmt(Date.now()) });
+    if (TESTE) return Promise.resolve(mock(corpo));
     var t0 = Date.now();
     return fetch(URL_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(corpo) })
       .then(function (r) { return r.json(); })
       .then(function (j) { if (j && j.servidor_ms) S.desvio = j.servidor_ms + (Date.now() - t0) / 2 - Date.now(); return j; });
   }
-  function parar() { if (S.stream) { S.stream.getTracks().forEach(function (t) { t.stop(); }); S.stream = null; } }
-  function topo() {
-    document.getElementById('quem').textContent = S.usuario ? S.usuario : '';
+  function parar() { if (S.stream) { S.stream.getTracks().forEach(function (t) { t.stop(); }); S.stream = null; } if (S.timer) { clearInterval(S.timer); S.timer = null; } }
+  function topo(v) {
+    document.getElementById('quem').textContent = S.papel === 'manobrista' ? S.usuario : S.usuario.slice(6);
     document.getElementById('aviso').classList.toggle('hide', !TESTE);
     document.getElementById('sair').classList.toggle('hide', !S.usuario);
+    document.getElementById('ens').classList.toggle('hide', !(v && v.ensaio));
   }
-  function tela(html, titulo) {
-    parar(); topo();
+  function tela(html, titulo, viag) {
+    parar(); topo(viag);
     $t.innerHTML = (titulo ? '<h1 class="tt" tabindex="-1">' + esc(titulo) + '</h1>' : '') + html;
     var h = $t.querySelector('.tt'); if (h) h.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
+  var ERROS = { sessao: 'Sua entrada venceu. Entre de novo.', viagem: 'Essa viagem não está na lista de hoje.', permissao: 'Você não pode registrar isto.', lacre: 'Confira ou digite o número do lacre.',
+    local: 'Não consegui o local da foto. Tente de novo.', foto: 'A foto não foi aceita. Tire de novo.', limite: 'Muitos envios seguidos. Espere um pouco.', loja: 'Loja fora da lista.', ocupado: 'Servidor ocupado. Tente de novo.',
+    sem_ultimo_lacre: 'O motorista ainda não mandou a foto do último lacre.', falha: 'Falha no servidor. Tente de novo.' };
 
-  /* ---------- entrada ---------- */
+  /* ---------- sessão ---------- */
+  function guardar(ate) { try { localStorage.setItem(KEY, JSON.stringify({ t: S.token, u: S.usuario, p: S.papel, ate: ate || Date.now() + 12 * 3600e3 })); } catch (e) {} }
+  function sair() { S.token = ''; S.usuario = ''; S.papel = ''; S.lista = []; try { localStorage.removeItem(KEY); } catch (e) {} telaInicio(); }
+  document.getElementById('sair').addEventListener('click', sair);
+
+  function telaInicio() {
+    tela('<p class="hint">Quem está usando?</p><button class="btn big" type="button" id="bm">Manobrista<small>Usuário e senha</small></button><button class="btn big" type="button" id="bd">Motorista<small>Só a placa do veículo</small></button>', 'Campo');
+    document.getElementById('bm').addEventListener('click', function () { telaLogin(); });
+    document.getElementById('bd').addEventListener('click', function () { telaPlaca(); });
+  }
   function telaLogin(erro) {
-    tela((erro ? '<p class="err" role="alert">' + esc(erro) + '</p>' : '') +
+    tela('<button class="back" type="button" id="vol">‹ Voltar</button>' + (erro ? '<p class="err" role="alert">' + esc(erro) + '</p>' : '') +
       '<div><label for="u">Usuário</label><input id="u" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></div>' +
       '<div><label for="s">Senha</label><input id="s" type="password" autocomplete="current-password"></div>' +
-      '<button id="ent" class="btn p" type="button">Entrar</button>', 'Entrar');
+      '<button id="ent" class="btn p" type="button">Entrar</button>', 'Manobrista');
+    document.getElementById('vol').addEventListener('click', telaInicio);
     var ent = document.getElementById('ent');
     function ir() {
       var u = document.getElementById('u').value.trim().toLowerCase(), s = document.getElementById('s').value;
@@ -103,98 +146,136 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
       ent.disabled = true; ent.textContent = 'Entrando…';
       api({ acao: 'login', usuario: u, senha: s }).then(function (j) {
         if (!j.ok) return telaLogin(j.erro === 'bloqueado' ? 'Muitas tentativas. Espere 15 minutos.' : 'Usuário ou senha incorretos.');
-        S.token = j.token; S.usuario = u;
-        try { localStorage.setItem(KEY, JSON.stringify({ t: j.token, u: u, ate: Date.now() + 12 * 3600e3 })); } catch (e) {}
-        telaHome();
+        S.token = j.token; S.usuario = u; S.papel = 'manobrista'; guardar(); carregar(true);
       }, function () { telaLogin('Sem conexão. Tente de novo.'); });
     }
     ent.addEventListener('click', ir);
     document.getElementById('s').addEventListener('keydown', function (e) { if (e.key === 'Enter') ir(); });
   }
-  function sair() { S.token = ''; S.usuario = ''; try { localStorage.removeItem(KEY); } catch (e) {} telaLogin(); }
-  document.getElementById('sair').addEventListener('click', sair);
-
-  function telaHome() {
-    tela('<p class="hint">Toque no que você vai registrar agora.</p>' +
-      '<button class="btn big" type="button" data-m="Encosta">Cheguei na doca<small>Foto da doca, com horário e local</small></button>' +
-      '<button class="btn big" type="button" data-m="Liberação">Liberação do baú<small>Foto do lacre, com horário e local</small></button>' +
-      '<button class="btn big" type="button" data-m="Retorno">Cheguei de volta ao CD<small>Foto da chegada, com horário e local</small></button>', 'O que registrar?');
-    $t.querySelectorAll('[data-m]').forEach(function (b) { b.addEventListener('click', function () { telaForm(b.getAttribute('data-m')); }); });
-  }
-
-  /* ---------- registro ---------- */
-  function telaForm(momento) {
-    S.momento = momento; S.foto = null; S.geo = null;
-    var lib = momento === 'Liberação', ret = momento === 'Retorno';
-    tela('<button class="back" type="button" id="vol">‹ Voltar</button>' +
-      '<div><label for="idv">Número da viagem</label><input id="idv" type="tel" inputmode="numeric" autocomplete="off" placeholder="1027121226" maxlength="12"><p class="hint">Rota e data juntas, só números. Ex.: rota 1027 em 12/12/26 = 1027121226.</p></div>' +
-      '<div id="msg"></div>' +
-      '<div class="cam" id="cam"><video id="vid" playsinline muted autoplay></video><img id="prev" class="hide" alt="Foto tirada"><div class="msg" id="camMsg">Abrindo a câmera…</div></div>' +
-      '<button id="tirar" class="btn p" type="button" disabled>' + (lib || ret ? 'Tirar foto do lacre' : 'Tirar foto da doca') + '</button>' +
-      '<div id="lacreBox" class="hide"><label for="lacre">Número do lacre</label><input id="lacre" type="text" inputmode="text" autocomplete="off" maxlength="40"><p class="hint" id="lacreDica"></p></div>' +
-      '<div class="row hide" id="acoes"><button id="refazer" class="btn" type="button">Refazer</button><button id="enviar" class="btn p" type="button">Enviar</button></div>',
-      lib ? 'Liberação do baú' : momento === 'Retorno' ? 'Chegada de volta ao CD' : 'Chegada na doca');
-    document.getElementById('vol').addEventListener('click', telaHome);
-    var idv = document.getElementById('idv'), tirar = document.getElementById('tirar');
-    idv.addEventListener('input', function () { idv.value = idv.value.replace(/\D/g, ''); });
-    function msg(t, tipo) { document.getElementById('msg').innerHTML = t ? '<p class="' + (tipo || 'err') + '" role="alert">' + esc(t) + '</p>' : ''; }
-    function camMsg(t) { var m = document.getElementById('camMsg'); m.textContent = t; m.classList.toggle('hide', !t); }
-    // a câmera abre e o local é pedido já na entrada da tela, para a foto sair rápido
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { camMsg('Este aparelho não abre a câmera pelo navegador.'); return; }
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 } }, audio: false }).then(function (st) {
-      S.stream = st; var v = document.getElementById('vid'); v.srcObject = st;
-      v.addEventListener('loadeddata', function () { camMsg(''); tirar.disabled = false; });
-    }, function () { camMsg('Permita o uso da câmera nas configurações do navegador e abra de novo.'); });
-    pedirLocal();
-
-    tirar.addEventListener('click', function () {
-      if (!/^\d{6,12}$/.test(idv.value)) return msg('Digite o número da viagem (6 a 12 números).');
-      msg('');
-      var v = document.getElementById('vid');
-      if (!v.videoWidth) return msg('A câmera ainda está abrindo. Espere um instante.');
-      tirar.disabled = true; camMsg('Pegando o local…');
-      pedirLocal().then(function (g) {
-        var esc_ = Math.min(1, 1600 / v.videoWidth), c = document.createElement('canvas');
-        c.width = Math.round(v.videoWidth * esc_); c.height = Math.round(v.videoHeight * esc_);
-        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-        var limpa = document.createElement('canvas'); limpa.width = c.width; limpa.height = c.height; limpa.getContext('2d').drawImage(c, 0, 0);
-        var quando = agora();
-        carimbar(c, [fmt(quando), (lib ? 'LIBERAÇÃO · viagem ' : momento === 'Retorno' ? 'RETORNO · viagem ' : 'DOCA · viagem ') + idv.value, g.latitude.toFixed(5) + ', ' + g.longitude.toFixed(5) + '  (±' + Math.round(g.accuracy) + ' m)']);
-        S.geo = g; S.quando = quando; S.canvas = c;
-        document.getElementById('prev').src = c.toDataURL('image/jpeg', 0.5);
-        document.getElementById('prev').classList.remove('hide'); document.getElementById('vid').classList.add('hide'); camMsg('');
-        tirar.classList.add('hide'); document.getElementById('acoes').classList.remove('hide');
-        parar();
-        if (lib || ret) lerLacre(limpa);
-      }, function (e) { camMsg(''); tirar.disabled = false; msg(e); });
-    });
-    document.getElementById('refazer').addEventListener('click', function () { telaForm(momento); });
-    document.getElementById('enviar').addEventListener('click', enviar);
-
-    function enviar() {
-      if (S.enviando) return;
-      var lac = document.getElementById('lacre').value.trim();
-      if (lib && !lac) return msg('Confira ou digite o número do lacre.');
-      S.enviando = true; var b = document.getElementById('enviar'); b.disabled = true; b.textContent = 'Enviando…'; msg('');
-      S.canvas.toBlob(function (blob) {
-        var fr = new FileReader();
-        fr.onload = function () {
-          api({ acao: 'enviar', token: S.token, momento: momento, id_viagem: idv.value, lacre: lib || ret ? lac : '', foto: String(fr.result).split(',')[1],
-                latitude: S.geo.latitude, longitude: S.geo.longitude, precisao_m: S.geo.accuracy, cliente_ms: S.quando }).then(function (j) {
-            S.enviando = false;
-            if (j.ok) return pronto(j.servidor_em, idv.value, momento);
-            if (j.erro === 'sessao') return sair();
-            b.disabled = false; b.textContent = 'Enviar'; msg('Não foi possível enviar (' + (j.erro || 'erro') + '). Toque em Enviar de novo.');
-          }, function () { S.enviando = false; b.disabled = false; b.textContent = 'Enviar'; msg('Sem conexão. Toque em Enviar de novo.'); });
-        };
-        fr.readAsDataURL(blob);
-      }, 'image/jpeg', 0.82);
+  function telaPlaca(erro) {
+    tela('<button class="back" type="button" id="vol">‹ Voltar</button>' + (erro ? '<p class="err" role="alert">' + esc(erro) + '</p>' : '') +
+      '<div><label for="pl">Placa do veículo</label><input id="pl" class="placa" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABC1D23"></div>' +
+      '<button id="ent" class="btn p" type="button">Abrir minha viagem</button>', 'Motorista');
+    document.getElementById('vol').addEventListener('click', telaInicio);
+    var ent = document.getElementById('ent');
+    function ir() {
+      var p = document.getElementById('pl').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (p.length !== 7) return telaPlaca('Digite a placa com 7 letras e números.');
+      ent.disabled = true; ent.textContent = 'Procurando…';
+      api({ acao: 'entrar_placa', placa: p }).then(function (j) {
+        if (!j.ok) return telaPlaca(j.erro === 'bloqueado' ? 'Muitas tentativas. Espere 15 minutos.' : j.erro === 'sem_viagem' ? 'Não há viagem hoje para a placa ' + p + '.' : 'Placa inválida.');
+        S.token = j.token; S.usuario = 'placa:' + p; S.papel = 'motorista'; guardar(); carregar(true);
+      }, function () { telaPlaca('Sem conexão. Tente de novo.'); });
     }
+    ent.addEventListener('click', ir);
+    document.getElementById('pl').addEventListener('keydown', function (e) { if (e.key === 'Enter') ir(); });
   }
 
+  /* ---------- lista do dia ---------- */
+  function carregar(mostrar) {
+    return api({ acao: 'viagens', token: S.token }).then(function (j) {
+      if (!j.ok) { if (j.erro === 'sessao') return sair(); return mostrar ? telaErro(ERROS[j.erro] || 'Não consegui abrir a lista.') : null; }
+      S.lista = j.viagens; S.hoje = j.hoje; S.atualizado = j.atualizado_em || '';
+      if (mostrar !== false) rota();
+    }, function () { if (mostrar) telaErro('Sem conexão. Tente de novo.'); });
+  }
+  function telaErro(m) { tela('<p class="err" role="alert">' + esc(m) + '</p><button class="btn p" type="button" id="de">Tentar de novo</button><button class="btn" type="button" id="sa">Sair</button>', 'Ops'); document.getElementById('de').addEventListener('click', function () { carregar(true); }); document.getElementById('sa').addEventListener('click', sair); }
+  function rota() {
+    if (S.papel === 'manobrista') return telaLista();
+    if (S.lista.length === 1) { S.sel = S.lista[0].id; return telaMotorista(); }
+    if (S.sel && S.lista.some(function (v) { return v.id === S.sel; })) return telaMotorista();
+    return telaLista();
+  }
+  function viagem(id) { return S.lista.filter(function (v) { return v.id === id; })[0]; }
+  function feitos(v) {   // o que o servidor já tem + o que está na fila deste aparelho
+    var f = (v.feitos || []).slice();
+    S.fila.forEach(function (q) { if (q.id_viagem === v.id) f.push({ tipo: q.tipo, loja: q.loja || '', ordem: q.ordem || 0, lacre: q.lacre || '', pendente: true }); });
+    return f;
+  }
+  function tem(f, tipo, loja) { return f.filter(function (x) { return x.tipo === tipo && (tipo !== 'Lacre loja' || x.loja === loja); })[0]; }   // só o lacre de loja tem número de ordem
+  function tag(t, c) { return '<span class="tag ' + (c || '') + '">' + esc(t) + '</span>'; }
+  function avisoFila() { var e = S.aviso ? '<p class="err" role="alert">' + esc(S.aviso) + '</p>' : ''; S.aviso = ''; return e + (S.fila.length ? '<p class="fila">' + S.fila.length + (S.fila.length > 1 ? ' registros esperando' : ' registro esperando') + ' internet. Eles são enviados sozinhos.</p>' : ''); }
+
+  function telaLista() {
+    S.tela = 'lista';
+    var l = S.lista.slice().sort(function (a, b) { return (a.prev || '').localeCompare(b.prev || '') || a.rota.localeCompare(b.rota); });
+    var html = avisoFila() + '<p class="hint">' + (S.papel === 'manobrista' ? 'Todos os CDs' : 'Suas viagens') + ' · atualizado ' + esc(S.atualizado ? S.atualizado.slice(11, 16) : '—') + ' <button class="back" type="button" id="atu" style="min-height:32px;display:inline">Atualizar</button></p>';
+    if (!l.length) html += '<p class="info">Nenhuma viagem na lista de hoje. Se esperava uma, avise o Monitoramento.</p>';
+    html += l.map(function (v) {
+      var f = feitos(v), ult = tem(f, 'Ultimo lacre'), volta = tem(f, 'Volta');
+      return '<button class="lin" type="button" data-id="' + esc(v.id) + '"><span><b>' + esc(v.placa_i || 'SEM PLACA') + (v.placa_ii ? ' + ' + esc(v.placa_ii) : '') + '</b><br><span class="m">rota ' + esc(v.rota) + ' · ' + esc(v.cd) + ' · prev. ' + esc(v.prev || '—') + (v.ensaio ? ' · ENSAIO' : '') + '</span></span><span>' +
+        tag('Encosta', tem(f, 'Encosta') ? 'ok' : '') + tag('Lacre', tem(f, 'Lacre CD') ? 'ok' : '') + tag('Volta', volta ? 'ok' : ult ? 'w' : '') + '</span></button>';
+    }).join('');
+    tela(html, S.papel === 'manobrista' ? 'Viagens de hoje' : 'Suas viagens');
+    document.getElementById('atu').addEventListener('click', function () { carregar(true); });
+    $t.querySelectorAll('.lin').forEach(function (b) { b.addEventListener('click', function () { S.sel = b.getAttribute('data-id'); S.papel === 'manobrista' ? telaAcoes() : telaMotorista(); }); });
+    S.timer = setInterval(function () { carregar(false).then(redesenhar); }, 60000);
+  }
+  function redesenhar() {   // depois de buscar dados novos: redesenha a tela em que a pessoa está, sem tirá-la dela
+    if (!S.token || S.tela === 'camera') return;
+    if (S.tela === 'acoes' && viagem(S.sel)) return telaAcoes();
+    if (S.tela === 'motorista' && viagem(S.sel)) return telaMotorista();
+    if (S.tela === 'lista') return telaLista();
+  }
+
+  /* ---------- manobrista: ações da viagem ---------- */
+  function telaAcoes() {
+    S.tela = 'acoes';
+    var v = viagem(S.sel); if (!v) return telaLista();
+    var f = feitos(v), enc = tem(f, 'Encosta'), lac = tem(f, 'Lacre CD'), ult = tem(f, 'Ultimo lacre'), vol = tem(f, 'Volta');
+    var btn = function (id, feito, t, s, cls) { return '<button class="btn big ' + (feito ? 'feito ' : '') + (cls || '') + '" type="button" id="' + id + '"' + (feito ? ' disabled' : '') + '>' + (feito ? '✓ ' : '') + t + '<small>' + s + '</small></button>'; };
+    tela('<button class="back" type="button" id="vol">‹ Voltar</button>' + avisoFila() +
+      '<p class="hint">Rota ' + esc(v.rota) + ' · ' + esc(v.cd) + ' · prev. ' + esc(v.prev || '—') + (v.placa_i ? '' : ' · sem placa ainda') + '</p>' +
+      btn('a1', enc, enc ? 'Encosta registrada' + (enc.hora ? ' ' + esc(enc.hora) : '') : 'Encosta', 'Foto da doca') +
+      btn('a2', lac, lac ? 'Lacre ' + esc(lac.lacre) : 'Foto do lacre', 'Saída do CD') +
+      '<button class="btn p" type="button" id="a3"' + (ult && !vol ? '' : ' disabled') + '>' + (vol ? '✓ Volta confirmada' + (vol.hora ? ' ' + esc(vol.hora) : '') : 'Confirmar volta ao CD') + '</button>' +
+      '<p class="hint">' + (vol ? '' : ult ? 'Último lacre fotografado pelo motorista.' : 'A volta liga depois que o motorista fotografa o último lacre.') + '</p>',
+      (v.placa_i || 'Sem placa') + (v.placa_ii ? ' + ' + v.placa_ii : ''), v);
+    document.getElementById('vol').addEventListener('click', function () { telaLista(); });
+    document.getElementById('a1').addEventListener('click', function () { telaCamera({ tipo: 'Encosta', titulo: 'Encosta', texto: 'DOCA', lacre: false }); });
+    document.getElementById('a2').addEventListener('click', function () { telaCamera({ tipo: 'Lacre CD', titulo: 'Lacre da saída do CD', texto: 'LACRE CD', lacre: true }); });
+    document.getElementById('a3').addEventListener('click', function () {
+      var b = this; b.disabled = true; b.textContent = 'Enviando…';
+      colocar({ tipo: 'Volta', id_viagem: v.id }); telaAcoes();
+    });
+  }
+
+  /* ---------- motorista: passos da viagem ---------- */
+  function telaMotorista() {
+    S.tela = 'motorista';
+    var v = viagem(S.sel); if (!v) return telaLista();
+    var f = feitos(v), n = v.lojas.length, vol = tem(f, 'Volta'), prox = 0;
+    var passos = v.lojas.map(function (l, i) {
+      var ult = i === n - 1, ok = tem(f, ult ? 'Ultimo lacre' : 'Lacre loja', l.loja);
+      return { i: i + 1, ult: ult, loja: l.loja, ok: ok };
+    });
+    for (var k = 0; k < passos.length; k++) if (!passos[k].ok) { prox = k + 1; break; }
+    var html = avisoFila() + '<p class="hint">Rota ' + esc(v.rota) + ' · ' + esc(v.cd) + ' · prev. ' + esc(v.prev || '—') + '</p>' +
+      '<div>' + tag('Encosta', tem(f, 'Encosta') ? 'ok' : '') + tag('Lacre do CD', tem(f, 'Lacre CD') ? 'ok' : '') + tag('Volta', vol ? 'ok' : tem(f, 'Ultimo lacre') ? 'w' : '') + '</div>';
+    if (!tem(f, 'Lacre CD')) html += '<p class="info">O lacre da saída do CD é registrado pelo manobrista. Siga quando o baú estiver lacrado.</p>';
+    html += passos.map(function (p) {
+      var agora_ = p.i === prox;
+      return '<div class="passo ' + (p.ok ? 'feito' : agora_ ? 'agora' : '') + '"><div class="dot">' + (p.ok ? '✓' : '') + '</div><div style="flex:1"><b>Saí da ' + esc(p.loja) + '</b><div class="hint">' +
+        (p.ult ? 'Foto do último lacre · volta ao CD' : 'Foto do lacre da próxima loja') + (p.ok && p.ok.lacre ? ' · lacre ' + esc(p.ok.lacre) : '') + (p.ok && p.ok.pendente ? ' · esperando internet' : '') + '</div>' +
+        (agora_ ? '<button class="btn p" type="button" data-i="' + p.i + '" data-u="' + (p.ult ? 1 : 0) + '" data-l="' + esc(p.loja) + '">Tirar foto do lacre</button>' : '') + '</div></div>';
+    }).join('');
+    html += vol ? '<div class="ok"><b>✓ Viagem encerrada</b></div>' : prox === 0 ? '<p class="hint">Aguardando o manobrista confirmar a volta.</p>' : '';
+    if (S.lista.length > 1) html = '<button class="back" type="button" id="vol">‹ Minhas viagens</button>' + html;
+    tela(html, v.placa_i === S.usuario.slice(6) || !v.placa_ii ? S.usuario.slice(6) : S.usuario.slice(6), v);
+    var vb = document.getElementById('vol'); if (vb) vb.addEventListener('click', function () { S.sel = ''; telaLista(); });
+    var go = $t.querySelector('[data-i]');
+    if (go) go.addEventListener('click', function () {
+      var ult = go.getAttribute('data-u') === '1';
+      telaCamera({ tipo: ult ? 'Ultimo lacre' : 'Lacre loja', ordem: ult ? 0 : Number(go.getAttribute('data-i')), loja: go.getAttribute('data-l'), titulo: ult ? 'Último lacre' : 'Lacre da próxima loja', texto: ult ? 'ULTIMO LACRE' : 'LACRE ' + go.getAttribute('data-l'), lacre: true });
+    });
+    S.timer = setInterval(function () { carregar(false).then(redesenhar); }, 60000);
+  }
+
+  /* ---------- câmera, carimbo, envio ---------- */
   function pedirLocal() {
     return new Promise(function (ok, no) {
       if (S.geo && Date.now() - S.geo.em < 60000 && S.geo.accuracy < 100) return ok(S.geo);
+      if (TESTE && !navigator.geolocation) return ok({ latitude: -23.59847, longitude: -46.80682, accuracy: 11, em: Date.now() });
       if (!navigator.geolocation) return no('Este aparelho não informa o local.');
       navigator.geolocation.getCurrentPosition(function (p) {
         S.geo = { latitude: p.coords.latitude, longitude: p.coords.longitude, accuracy: p.coords.accuracy, em: Date.now() }; ok(S.geo);
@@ -202,15 +283,104 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
     });
   }
-
   function carimbar(c, linhas) {
     var x = c.getContext('2d'), tam = Math.max(18, Math.round(c.width / 28)), h = tam * 1.45 * linhas.length + tam * .6;
     x.fillStyle = 'rgba(0,20,40,.72)'; x.fillRect(0, c.height - h, c.width, h);
     x.fillStyle = '#fff'; x.font = '600 ' + tam + 'px system-ui,Arial,sans-serif'; x.textBaseline = 'top';
     linhas.forEach(function (t, i) { x.fillText(t, tam * .6, c.height - h + tam * .4 + i * tam * 1.45, c.width - tam * 1.2); });
   }
+  function telaCamera(cap) {
+    var v = viagem(S.sel); S.cap = cap; S.tela = 'camera';
+    tela('<button class="back" type="button" id="vol">‹ Cancelar</button><div id="msg"></div>' +
+      '<div class="cam" id="cam"><video id="vid" playsinline muted autoplay></video><img id="prev" class="hide" alt="Foto tirada"><div class="msg" id="camMsg">Abrindo a câmera…</div></div>' +
+      '<button id="tirar" class="btn p" type="button" disabled>Tirar foto</button>' +
+      '<div id="lacreBox" class="hide"><label for="lacre">Número do lacre</label><input id="lacre" type="text" inputmode="text" autocomplete="off" maxlength="40"><p class="hint" id="lacreDica"></p></div>' +
+      '<div class="row hide" id="acoes"><button id="refazer" class="btn" type="button">Refazer</button><button id="enviar" class="btn p" type="button">Enviar</button></div>' +
+      '<button id="comp" class="btn hide" type="button">Compartilhar foto</button><p id="compDica" class="hint hide"></p>',
+      cap.titulo, v);
+    var tirar = document.getElementById('tirar');
+    function msg(t) { document.getElementById('msg').innerHTML = t ? '<p class="err" role="alert">' + esc(t) + '</p>' : ''; }
+    function camMsg(t) { var m = document.getElementById('camMsg'); m.textContent = t; m.classList.toggle('hide', !t); }
+    function volta() { S.cap = null; parar(); S.papel === 'manobrista' ? telaAcoes() : telaMotorista(); }
+    document.getElementById('vol').addEventListener('click', volta);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { camMsg('Este aparelho não abre a câmera pelo navegador.'); return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 } }, audio: false }).then(function (st) {
+      S.stream = st; var vd = document.getElementById('vid'); vd.srcObject = st;
+      vd.addEventListener('loadeddata', function () { camMsg(''); tirar.disabled = false; });
+    }, function () { camMsg('Permita o uso da câmera nas configurações do navegador e abra de novo.'); });
+    pedirLocal().then(function () {}, function () {});
+    tirar.addEventListener('click', function () {
+      var vd = document.getElementById('vid');
+      if (!vd.videoWidth) return msg('A câmera ainda está abrindo. Espere um instante.');
+      msg(''); tirar.disabled = true; camMsg('Pegando o local…');
+      pedirLocal().then(function (g) {
+        var esc_ = Math.min(1, 1600 / Math.max(vd.videoWidth, vd.videoHeight)), c = document.createElement('canvas');
+        c.width = Math.round(vd.videoWidth * esc_); c.height = Math.round(vd.videoHeight * esc_);
+        c.getContext('2d').drawImage(vd, 0, 0, c.width, c.height);
+        var limpa = document.createElement('canvas'); limpa.width = c.width; limpa.height = c.height; limpa.getContext('2d').drawImage(c, 0, 0);
+        var quando = agora();
+        carimbar(c, [fmt(quando), cap.texto + ' · ' + (v.placa_i || v.rota) + ' · rota ' + v.rota, g.latitude.toFixed(5) + ', ' + g.longitude.toFixed(5) + '  (±' + Math.round(g.accuracy) + ' m)']);
+        cap.geo = g; cap.quando = quando; cap.canvas = c;
+        document.getElementById('prev').src = c.toDataURL('image/jpeg', 0.5);
+        document.getElementById('prev').classList.remove('hide'); vd.classList.add('hide'); camMsg('');
+        tirar.classList.add('hide'); document.getElementById('acoes').classList.remove('hide'); document.getElementById('comp').classList.remove('hide');
+        parar();
+        if (cap.lacre) lerLacre(limpa);
+      }, function (e) { camMsg(''); tirar.disabled = false; msg(e); });
+    });
+    document.getElementById('refazer').addEventListener('click', function () { telaCamera(cap); });
+    document.getElementById('enviar').addEventListener('click', function () {
+      var lac = cap.lacre ? document.getElementById('lacre').value.trim() : '';
+      if (cap.lacre && !lac) { msg('Confira ou digite o número do lacre.'); document.getElementById('lacre').focus(); return; }
+      var b = this; b.disabled = true; b.textContent = 'Preparando…';
+      cap.canvas.toBlob(function (blob) {
+        var fr = new FileReader();
+        fr.onload = function () {
+          colocar({ tipo: cap.tipo, id_viagem: v.id, ordem: cap.ordem || 0, loja: cap.loja || '', lacre: lac, foto: String(fr.result).split(',')[1], latitude: cap.geo.latitude, longitude: cap.geo.longitude, precisao_m: cap.geo.accuracy, cliente_ms: cap.quando });
+          S.cap = null; S.papel === 'manobrista' ? telaAcoes() : telaMotorista();
+        };
+        fr.readAsDataURL(blob);
+      }, 'image/jpeg', 0.8);
+    });
+    document.getElementById('comp').addEventListener('click', function () { compartilhar(cap, v); });
+  }
+  function compartilhar(cap, v) {
+    var dica = document.getElementById('compDica'); dica.classList.remove('hide');
+    cap.canvas.toBlob(function (blob) {
+      var arq = new File([blob], 'lacre-' + (v.placa_i || v.rota) + '.jpg', { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [arq] })) {
+        navigator.share({ files: [arq], text: cap.texto + ' · rota ' + v.rota }).then(function () {}, function (e) { if (e && e.name !== 'AbortError') dica.textContent = 'Não consegui abrir o compartilhamento. Segure na foto para copiar ou salvar.'; });
+      } else { dica.textContent = 'Este aparelho não compartilha daqui. Segure na foto para copiar ou salvar.'; }
+    }, 'image/jpeg', 0.92);
+  }
 
-  /* ---------- leitura do número do lacre (no aparelho, sem enviar a imagem para fora) ---------- */
+  /* ---------- fila de envio (não perde registro sem internet, não duplica) ---------- */
+  function salvarFila() { try { localStorage.setItem(FILA, JSON.stringify(S.fila)); } catch (e) { /* sem espaço: segue só na memória */ } }
+  function colocar(item) {
+    item.acao = 'enviar'; item.chave = item.id_viagem + '|' + item.tipo + '|' + (item.tipo === 'Lacre loja' ? item.loja : '');
+    S.fila = S.fila.filter(function (q) { return q.chave !== item.chave; }); S.fila.push(item); salvarFila(); esvaziar();
+  }
+  function esvaziar() {
+    if (S.enviando || !S.fila.length || !S.token) return;
+    S.enviando = true; var q = S.fila[0], corpo = {}; Object.keys(q).forEach(function (k) { corpo[k] = q[k]; }); corpo.token = S.token;
+    api(corpo).then(function (j) {
+      S.enviando = false;
+      if (!j.ok && (j.erro === 'viagem' || j.erro === 'loja')) {   // a lista pode estar atrasada ou ter virado o dia: não perde a foto, tenta de novo mais tarde
+        S.aviso = (ERROS[j.erro] || 'Registro recusado.') + ' (' + q.tipo + '). Vamos tentar de novo.';
+        S.fila.push(S.fila.shift()); salvarFila(); setTimeout(esvaziar, 120000); return redesenhar();
+      }
+      if (j.ok || ['permissao', 'foto', 'lacre', 'local', 'sem_ultimo_lacre'].indexOf(j.erro) >= 0) {
+        S.fila.shift(); salvarFila();
+        if (!j.ok) S.aviso = (ERROS[j.erro] || 'Registro recusado.') + ' (' + q.tipo + ')';
+        return carregar(false).then(function () { redesenhar(); esvaziar(); });
+      }
+      if (j.erro === 'sessao') return sair();
+      setTimeout(esvaziar, 15000);   // limite ou servidor ocupado: tenta de novo
+    }, function () { S.enviando = false; setTimeout(esvaziar, 15000); });
+  }
+  window.addEventListener('online', esvaziar);
+
+  /* ---------- leitura do número do lacre (no aparelho; a imagem não sai dele) ---------- */
   function carregarOCR() {
     if (window.Tesseract) return Promise.resolve();
     return new Promise(function (ok, no) {
@@ -231,19 +401,14 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
     }, function () { dica.textContent = 'Não consegui ler o número na foto. Digite o número do lacre.'; });
   }
 
-  function pronto(servidorEm, idv, momento) {
-    tela('<div class="ok"><b>✓ Enviado</b><p>' + esc(momento) + ' da viagem ' + esc(idv) + '.</p><p>Registrado às ' + esc(String(servidorEm).slice(11) || fmt(Date.now(), true)) + '.</p></div>' +
-      '<button class="btn p" type="button" id="novo">Novo registro</button>', 'Pronto');
-    document.getElementById('novo').addEventListener('click', telaHome);
-  }
-
   /* ---------- início ---------- */
+  try { S.fila = JSON.parse(localStorage.getItem(FILA) || '[]'); } catch (e) { S.fila = []; }
   try {
     var g = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (g && g.ate > Date.now()) { S.token = g.t; S.usuario = g.u; }
+    if (g && g.ate > Date.now()) { S.token = g.t; S.usuario = g.u; S.papel = g.p; }
   } catch (e) {}
   api({ acao: 'ping' }).then(function () {}, function () {});
-  if (S.token) telaHome(); else telaLogin();
+  if (S.token) { carregar(true).then(esvaziar); } else telaInicio();
 })();
 </script>
 </body>
