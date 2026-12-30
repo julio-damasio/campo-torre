@@ -31,8 +31,8 @@ var PERMISSAO = {
 };
 var LACRE_OBRIGATORIO = { 'Lacre CD': true, 'Lacre loja': true, 'Ultimo lacre': true };
 var SEM_FOTO = { 'Volta': true };
-// Coluna "momento" que a Torre já conhece (Encosta e Liberação) e os novos.
-var MOMENTO = { 'Encosta': 'Encosta', 'Lacre CD': 'Liberação', 'Lacre loja': 'Lacre loja', 'Ultimo lacre': 'Último lacre', 'Volta': 'Volta' };
+// Coluna "momento" que a Torre já conhece (Encosta, Liberação e Retorno) e os novos.
+var MOMENTO = { 'Encosta': 'Encosta', 'Lacre CD': 'Liberação', 'Lacre loja': 'Lacre loja', 'Ultimo lacre': 'Último lacre', 'Volta': 'Retorno' };   // a Torre (tela Agora) já lê "Retorno" como chegada de volta ao CD
 
 function props() { return PropertiesService.getScriptProperties(); }
 function sha(txt) {

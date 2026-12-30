@@ -125,7 +125,7 @@ test('jornada completa: encosta, lacre do CD, lacre de cada loja, último lacre 
   assert.strictEqual(col(l[2], 'lacre'), '98747');
   assert.strictEqual(col(l[4], 'loja'), 'Loja 102'); assert.strictEqual(col(l[4], 'ordem'), 2);
   assert.strictEqual(col(l[5], 'loja'), 'Loja 103'); assert.strictEqual(col(l[5], 'tipo'), 'Ultimo lacre');
-  assert.strictEqual(col(l[6], 'papel'), 'manobrista'); assert.strictEqual(col(l[6], 'foto_url'), '');
+  assert.strictEqual(col(l[6], 'momento'), 'Retorno', 'a Torre já lê Retorno como chegada ao CD'); assert.strictEqual(col(l[6], 'papel'), 'manobrista'); assert.strictEqual(col(l[6], 'foto_url'), '');
   assert.strictEqual(col(l[1], 'usuario'), 'm01'); assert.strictEqual(col(l[3], 'usuario'), 'placa:ABC1D23');
   const v = g.chamar({ acao: 'viagens', token: D }).viagens[0];
   assert.deepStrictEqual(v.feitos.map((f) => f.tipo).sort(), ['Encosta', 'Lacre CD', 'Lacre loja', 'Lacre loja', 'Ultimo lacre', 'Volta']);
