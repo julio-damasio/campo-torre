@@ -24,6 +24,17 @@ const http = require('http'), fs = require('fs'), path = require('path'), assert
     const v = await p.inputValue('#lacre');
     assert.strictEqual(v, esperado, nome);
     console.log('ok:', nome, '->', JSON.stringify(v), '|', await p.textContent('#lacreDica'));
+    // câmera do próprio celular: foto de agora entra e é lida; foto antiga (galeria) é recusada
+    await p.click('#refazer'); await p.waitForSelector('#nativaBtn');
+    const foto = await p.screenshot(), velha = path.join(require('os').tmpdir(), 'velha.png');
+    fs.writeFileSync(velha, foto); fs.utimesSync(velha, new Date(Date.now() - 3600e3), new Date(Date.now() - 3600e3));
+    await p.setInputFiles('#nativa', velha);
+    assert.match(await p.textContent('#msg'), /não é de agora/, 'foto antiga recusada');
+    await p.setInputFiles('#nativa', { name: 'nova.png', mimeType: 'image/png', buffer: foto });
+    await p.waitForFunction(() => /Foto lida: .*câmera do celular/.test(document.getElementById('lacreTam').textContent), null, { timeout: 15000 });
+    await p.waitForFunction(() => !/Lendo/.test(document.getElementById('lacreDica').textContent), null, { timeout: 40000 });
+    assert.strictEqual(await p.inputValue('#lacre'), esperado, nome + ' (câmera do celular)');
+    console.log('ok: câmera do celular,', nome);
     await ctx.close();
   }
   await b.close(); srv.close();

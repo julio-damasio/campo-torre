@@ -196,3 +196,8 @@ test('limite de envios é por hora de verdade (1 envio a cada 12 min não bloque
   const g = montar(), M = mano(g);
   for (let i = 0; i < 12; i++) { assert.notStrictEqual(env(g, M, { tipo: 'Encosta', id_viagem: i % 2 ? '9301226' : '1151301226' }).erro, 'limite'); g.avancar(12 * 60000); g.gravarViagens(g.planilha().getSheetByName('Viagens do dia').v.slice(1)); }
 });
+
+test('lacre com zero na frente é guardado como texto', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'campo_api.gs'), 'utf8');
+  assert.match(src, /lacre: lacre \? "'" \+ lacre : ''/);
+});

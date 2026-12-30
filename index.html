@@ -196,7 +196,12 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
   }
   function tem(f, tipo, loja) { return f.filter(function (x) { return x.tipo === tipo && (tipo !== 'Lacre loja' || x.loja === loja); })[0]; }   // só o lacre de loja tem número de ordem
   function tag(t, c) { return '<span class="tag ' + (c || '') + '">' + esc(t) + '</span>'; }
-  function avisoFila() { var e = S.aviso ? '<p class="err" role="alert">' + esc(S.aviso) + '</p>' : ''; S.aviso = ''; return e + (S.fila.length ? '<p class="fila">' + S.fila.length + (S.fila.length > 1 ? ' registros esperando' : ' registro esperando') + ' internet. Eles são enviados sozinhos.</p>' : ''); }
+  function avisoFila() {   // fila parada por erro do servidor não é falta de internet: diz o motivo e não culpa a rede
+    var aviso = S.aviso || (S.fila.length && S.servidor ? 'Servidor com problema: ' + S.servidor : ''), n = S.fila.length; S.aviso = '';
+    var e = aviso ? '<p class="err" role="alert">' + esc(aviso) + '</p>' : '';
+    if (!n) return e;
+    return e + '<p class="fila">' + n + (n > 1 ? ' registros ainda não enviados' : ' registro ainda não enviado') + (S.servidor ? '. Ficam guardados neste celular e o app tenta de novo sozinho.' : '. Sem internet, ficam guardados neste celular e são enviados sozinhos.') + '</p>';
+  }
 
   function telaLista() {
     S.tela = 'lista';
@@ -258,7 +263,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
     html += passos.map(function (p) {
       var agora_ = p.i === prox;
       return '<div class="passo ' + (p.ok ? 'feito' : agora_ ? 'agora' : '') + '"><div class="dot">' + (p.ok ? '✓' : '') + '</div><div style="flex:1"><b>Saí da ' + esc(p.loja) + '</b><div class="hint">' +
-        (p.ult ? 'Foto do último lacre · volta ao CD' : 'Foto do lacre da próxima loja') + (p.ok && p.ok.lacre ? ' · lacre ' + esc(p.ok.lacre) : '') + (p.ok && p.ok.pendente ? ' · esperando internet' : '') + '</div>' +
+        (p.ult ? 'Foto do último lacre · volta ao CD' : 'Foto do lacre da próxima loja') + (p.ok && p.ok.lacre ? ' · lacre ' + esc(p.ok.lacre) : '') + (p.ok && p.ok.pendente ? ' · ainda não enviado' : '') + '</div>' +
         (agora_ ? '<button class="btn p" type="button" data-i="' + p.i + '" data-u="' + (p.ult ? 1 : 0) + '" data-l="' + esc(p.loja) + '">Tirar foto do lacre</button>' : '') + '</div></div>';
     }).join('');
     html += vol ? '<div class="ok"><b>✓ Viagem encerrada</b></div>' : prox === 0 ? '<p class="hint">Aguardando o manobrista confirmar a volta.</p>' : '';
@@ -296,7 +301,8 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
     tela('<button class="back" type="button" id="vol">‹ Cancelar</button><div id="msg"></div>' +
       '<div class="cam" id="cam"><video id="vid" playsinline muted autoplay></video><img id="prev" class="hide" alt="Foto tirada">' + (cap.lacre ? '<div class="guia" id="guia"><span>Encaixe o lacre aqui: código de barras e número</span></div>' : '') + '<div class="msg" id="camMsg">Abrindo a câmera…</div></div>' +
       '<button id="tirar" class="btn p" type="button" disabled>Tirar foto</button>' +
-      '<div id="lacreBox" class="hide"><label for="lacre">Número do lacre</label><input id="lacre" type="text" inputmode="text" autocomplete="off" maxlength="40"><p class="hint" id="lacreDica"></p></div>' +
+      (cap.lacre ? '<button id="nativaBtn" class="btn" type="button">Tirar com a câmera do celular</button><input id="nativa" type="file" accept="image/*" capture="environment" class="hide" tabindex="-1" aria-hidden="true">' : '') +
+      '<div id="lacreBox" class="hide"><label for="lacre">Número do lacre</label><input id="lacre" type="text" inputmode="text" autocomplete="off" maxlength="40"><p class="hint" id="lacreDica"></p><p class="hint" id="lacreTam"></p></div>' +
       '<div class="row hide" id="acoes"><button id="refazer" class="btn" type="button">Refazer</button><button id="enviar" class="btn p" type="button">Enviar</button></div>' +
       '<button id="comp" class="btn hide" type="button">Compartilhar foto</button><p id="compDica" class="hint hide"></p>',
       cap.titulo, v);
@@ -306,7 +312,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
     function volta() { S.cap = null; parar(); S.papel === 'manobrista' ? telaAcoes() : telaMotorista(); }
     document.getElementById('vol').addEventListener('click', volta);
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { camMsg('Este aparelho não abre a câmera pelo navegador.'); return; }
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 } }, audio: false }).then(function (st) {
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: cap.lacre ? 3840 : 1920 }, height: { ideal: cap.lacre ? 2160 : 1080 } }, audio: false }).then(function (st) {
       S.stream = st; var vd = document.getElementById('vid'); vd.srcObject = st;
       vd.addEventListener('loadeddata', function () { camMsg(''); tirar.disabled = false; });
     }, function () { camMsg('Permita o uso da câmera nas configurações do navegador e abra de novo.'); });
@@ -316,7 +322,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
       if (!vd.videoWidth) return msg('A câmera ainda está abrindo. Espere um instante.');
       msg(''); tirar.disabled = true; camMsg('Pegando o local…');
       pedirLocal().then(function (g) {
-        var esc_ = Math.min(1, 1600 / Math.max(vd.videoWidth, vd.videoHeight)), c = document.createElement('canvas');
+        var esc_ = Math.min(1, (cap.lacre ? 2800 : 1600) / Math.max(vd.videoWidth, vd.videoHeight)), c = document.createElement('canvas');
         c.width = Math.round(vd.videoWidth * esc_); c.height = Math.round(vd.videoHeight * esc_);
         c.getContext('2d').drawImage(vd, 0, 0, c.width, c.height);
         var limpa = document.createElement('canvas'); limpa.width = vd.videoWidth; limpa.height = vd.videoHeight; limpa.getContext('2d').drawImage(vd, 0, 0);   // a leitura do lacre usa a imagem inteira da câmera, sem reduzir
@@ -329,17 +335,43 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
         cap.geo = g; cap.quando = quando; cap.canvas = c;
         document.getElementById('prev').src = c.toDataURL('image/jpeg', 0.5);
         document.getElementById('prev').classList.remove('hide'); vd.classList.add('hide'); camMsg('');
-        var gd = document.getElementById('guia'); if (gd) gd.classList.add('hide'); tirar.classList.add('hide'); document.getElementById('acoes').classList.remove('hide'); document.getElementById('comp').classList.remove('hide');
+        var gd = document.getElementById('guia'); if (gd) gd.classList.add('hide'); tirar.classList.add('hide'); if (document.getElementById('nativaBtn')) document.getElementById('nativaBtn').classList.add('hide'); document.getElementById('acoes').classList.remove('hide'); document.getElementById('comp').classList.remove('hide');
         if (cap.lacre) { var ler = function () { return (cheia || Promise.resolve(null)).then(function (k) { return k || limpa; }, function () { return limpa; }); }; ler().then(function (k) {
           parar();
           if (k !== limpa) {   // foto de lacre: guarda a versão de alta definição (até 2800 px), carimbada, no lugar da reduzida
             var m = Math.min(1, 2800 / Math.max(k.width, k.height)), c2 = document.createElement('canvas'); c2.width = Math.round(k.width * m); c2.height = Math.round(k.height * m);
             c2.getContext('2d').drawImage(k, 0, 0, c2.width, c2.height); carimbar(c2, linhas); cap.canvas = c2;
           }
+          var tam = document.getElementById('lacreTam'); if (tam) tam.textContent = 'Foto lida: ' + k.width + ' × ' + k.height + (k !== limpa ? ' (câmera cheia).' : ' (quadro do vídeo).');
           lerLacre(k);
         }); } else parar();
       }, function (e) { camMsg(''); tirar.disabled = false; msg(e); });
     });
+    var nb = document.getElementById('nativaBtn');
+    if (nb) {   // só no lacre: a câmera do próprio celular entrega a foto na resolução do sensor e com foco
+      var inp = document.getElementById('nativa');
+      nb.addEventListener('click', function () { msg(''); pedirLocal().then(function () {}, function () {}); inp.click(); });
+      inp.addEventListener('change', function () {
+        var f = inp.files && inp.files[0]; inp.value = '';
+        if (!f) return;
+        if (Date.now() - f.lastModified > 180000) return msg('Essa foto não é de agora. Tire a foto na hora, pela câmera.');   // a tela do celular pode oferecer a galeria: foto antiga não vale
+        camMsg('Pegando o local…'); nb.disabled = tirar.disabled = true;
+        Promise.all([pedirLocal(), createImageBitmap(f)]).then(function (res) {
+          var g = res[0], bm = res[1], k = document.createElement('canvas'); k.width = bm.width; k.height = bm.height; k.getContext('2d').drawImage(bm, 0, 0);
+          var m = Math.min(1, 2800 / Math.max(k.width, k.height)), c = document.createElement('canvas'); c.width = Math.round(k.width * m); c.height = Math.round(k.height * m);
+          c.getContext('2d').drawImage(k, 0, 0, c.width, c.height);
+          var quando = agora();
+          carimbar(c, [fmt(quando), cap.texto + ' · ' + (v.placa_i || v.rota) + ' · rota ' + v.rota, g.latitude.toFixed(5) + ', ' + g.longitude.toFixed(5) + '  (±' + Math.round(g.accuracy) + ' m)']);
+          cap.geo = g; cap.quando = quando; cap.canvas = c;
+          document.getElementById('prev').src = c.toDataURL('image/jpeg', 0.5);
+          document.getElementById('prev').classList.remove('hide'); document.getElementById('vid').classList.add('hide'); camMsg('');
+          var gd = document.getElementById('guia'); if (gd) gd.classList.add('hide'); tirar.classList.add('hide'); nb.classList.add('hide'); document.getElementById('acoes').classList.remove('hide'); document.getElementById('comp').classList.remove('hide');
+          parar();
+          var tam = document.getElementById('lacreTam'); if (tam) tam.textContent = 'Foto lida: ' + k.width + ' × ' + k.height + ' (câmera do celular).';
+          lerLacre(k);
+        }).catch(function (e) { camMsg(''); nb.disabled = false; tirar.disabled = false; msg(typeof e === 'string' ? e : 'Não consegui abrir a foto. Tente de novo.'); });
+      });
+    }
     document.getElementById('refazer').addEventListener('click', function () { telaCamera(cap); });
     document.getElementById('enviar').addEventListener('click', function () {
       var lac = cap.lacre ? document.getElementById('lacre').value.trim() : '';
@@ -377,6 +409,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
     S.enviando = true; var q = S.fila[0], corpo = {}; Object.keys(q).forEach(function (k) { corpo[k] = q[k]; }); corpo.token = S.token;
     api(corpo).then(function (j) {
       S.enviando = false;
+      if (j.ok) S.servidor = '';
       if (!j.ok && (j.erro === 'viagem' || j.erro === 'loja')) {   // a lista pode estar atrasada ou ter virado o dia: não perde a foto, tenta de novo mais tarde
         S.aviso = (ERROS[j.erro] || 'Registro recusado.') + ' (' + q.tipo + '). Vamos tentar de novo.';
         S.fila.push(S.fila.shift()); salvarFila(); setTimeout(esvaziar, 120000); return redesenhar();
@@ -387,9 +420,9 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
         return carregar(false).then(function () { redesenhar(); esvaziar(); });
       }
       if (j.erro === 'sessao') return sair();
-      if (j.erro === 'falha' && j.detalhe) { S.aviso = 'Servidor com problema: ' + j.detalhe; redesenhar(); }   // mostra o motivo em vez de repetir calado
+      if (j.erro === 'falha' && j.detalhe) { S.servidor = j.detalhe; redesenhar(); }   // mostra o motivo em vez de repetir calado
       setTimeout(esvaziar, 15000);   // limite ou servidor ocupado: tenta de novo
-    }, function () { S.enviando = false; setTimeout(esvaziar, 15000); });
+    }, function () { S.enviando = false; S.servidor = ''; setTimeout(esvaziar, 15000); });
   }
   window.addEventListener('online', esvaziar);
 

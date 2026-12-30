@@ -16,7 +16,8 @@ function criar(opts) {
   Aba.prototype.getLastColumn = function () { return this.v.reduce((m, l) => Math.max(m, l.length), 0); };
   Aba.prototype.setFrozenRows = function (n) { this.congelada = n; };
   Aba.prototype.setName = function (n) { this.nome = n; };
-  Aba.prototype.appendRow = function (l) { this.v.push(l.slice()); };
+  // como o Sheets: texto começando com apóstrofo fica texto sem o apóstrofo; texto só de números vira número
+  Aba.prototype.appendRow = function (l) { this.v.push(l.map((x) => typeof x !== 'string' ? x : x.startsWith("'") ? x.slice(1) : /^0\d+$/.test(x) ? Number(x) : x)); };
   Aba.prototype.getRange = function (a, b, c, d) {
     const aba = this;
     if (typeof a === 'string') return { setNumberFormat() { return this; } };
