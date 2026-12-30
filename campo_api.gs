@@ -286,7 +286,7 @@ function enviar(p, sess) {
     var desvio = cliente ? Math.round((cliente - agora.getTime()) / 1000) : '';
     var aba = planilha().getSheetByName(ensaio ? ABA_ENSAIO : ABA_RESP);
     var cab = garantirCabecalho(aba, COLUNAS);
-    var valores = {servidor_em: carimbo, usuario: sess.usuario, momento: MOMENTO[tipo], id_viagem: idv, lacre: lacre, foto_url: link,
+    var valores = {servidor_em: carimbo, usuario: sess.usuario, momento: MOMENTO[tipo], id_viagem: idv, lacre: lacre ? "'" + lacre : '', foto_url: link,   // apóstrofo: a planilha guarda como texto e não come o zero da frente
       latitude: semFoto ? '' : lat, longitude: semFoto ? '' : lon, precisao_m: semFoto ? '' : (isFinite(prec) ? Math.round(prec) : ''),
       cliente_em: cliente ? Utilities.formatDate(new Date(cliente), TZ, 'dd/MM/yyyy HH:mm:ss') : '', desvio_s: desvio, mapa: mapa,
       papel: sess.papel, tipo: tipo, loja: loja, ordem: ordem};

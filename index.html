@@ -301,7 +301,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
     tela('<button class="back" type="button" id="vol">‹ Cancelar</button><div id="msg"></div>' +
       '<div class="cam" id="cam"><video id="vid" playsinline muted autoplay></video><img id="prev" class="hide" alt="Foto tirada">' + (cap.lacre ? '<div class="guia" id="guia"><span>Encaixe o lacre aqui: código de barras e número</span></div>' : '') + '<div class="msg" id="camMsg">Abrindo a câmera…</div></div>' +
       '<button id="tirar" class="btn p" type="button" disabled>Tirar foto</button>' +
-      '<div id="lacreBox" class="hide"><label for="lacre">Número do lacre</label><input id="lacre" type="text" inputmode="text" autocomplete="off" maxlength="40"><p class="hint" id="lacreDica"></p></div>' +
+      '<div id="lacreBox" class="hide"><label for="lacre">Número do lacre</label><input id="lacre" type="text" inputmode="text" autocomplete="off" maxlength="40"><p class="hint" id="lacreDica"></p><p class="hint" id="lacreTam"></p></div>' +
       '<div class="row hide" id="acoes"><button id="refazer" class="btn" type="button">Refazer</button><button id="enviar" class="btn p" type="button">Enviar</button></div>' +
       '<button id="comp" class="btn hide" type="button">Compartilhar foto</button><p id="compDica" class="hint hide"></p>',
       cap.titulo, v);
@@ -311,7 +311,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
     function volta() { S.cap = null; parar(); S.papel === 'manobrista' ? telaAcoes() : telaMotorista(); }
     document.getElementById('vol').addEventListener('click', volta);
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { camMsg('Este aparelho não abre a câmera pelo navegador.'); return; }
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 } }, audio: false }).then(function (st) {
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: cap.lacre ? 3840 : 1920 }, height: { ideal: cap.lacre ? 2160 : 1080 } }, audio: false }).then(function (st) {
       S.stream = st; var vd = document.getElementById('vid'); vd.srcObject = st;
       vd.addEventListener('loadeddata', function () { camMsg(''); tirar.disabled = false; });
     }, function () { camMsg('Permita o uso da câmera nas configurações do navegador e abra de novo.'); });
@@ -321,7 +321,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
       if (!vd.videoWidth) return msg('A câmera ainda está abrindo. Espere um instante.');
       msg(''); tirar.disabled = true; camMsg('Pegando o local…');
       pedirLocal().then(function (g) {
-        var esc_ = Math.min(1, 1600 / Math.max(vd.videoWidth, vd.videoHeight)), c = document.createElement('canvas');
+        var esc_ = Math.min(1, (cap.lacre ? 2800 : 1600) / Math.max(vd.videoWidth, vd.videoHeight)), c = document.createElement('canvas');
         c.width = Math.round(vd.videoWidth * esc_); c.height = Math.round(vd.videoHeight * esc_);
         c.getContext('2d').drawImage(vd, 0, 0, c.width, c.height);
         var limpa = document.createElement('canvas'); limpa.width = vd.videoWidth; limpa.height = vd.videoHeight; limpa.getContext('2d').drawImage(vd, 0, 0);   // a leitura do lacre usa a imagem inteira da câmera, sem reduzir
@@ -341,6 +341,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
             var m = Math.min(1, 2800 / Math.max(k.width, k.height)), c2 = document.createElement('canvas'); c2.width = Math.round(k.width * m); c2.height = Math.round(k.height * m);
             c2.getContext('2d').drawImage(k, 0, 0, c2.width, c2.height); carimbar(c2, linhas); cap.canvas = c2;
           }
+          var tam = document.getElementById('lacreTam'); if (tam) tam.textContent = 'Foto lida: ' + k.width + ' × ' + k.height + (k !== limpa ? ' (câmera cheia).' : ' (quadro do vídeo).');
           lerLacre(k);
         }); } else parar();
       }, function (e) { camMsg(''); tirar.disabled = false; msg(e); });
