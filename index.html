@@ -320,14 +320,16 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
         c.width = Math.round(vd.videoWidth * esc_); c.height = Math.round(vd.videoHeight * esc_);
         c.getContext('2d').drawImage(vd, 0, 0, c.width, c.height);
         var limpa = document.createElement('canvas'); limpa.width = vd.videoWidth; limpa.height = vd.videoHeight; limpa.getContext('2d').drawImage(vd, 0, 0);   // a leitura do lacre usa a imagem inteira da câmera, sem reduzir
-        var quando = agora();
+        var quando = agora(), cheia = null;
+        if (cap.lacre && window.ImageCapture && S.stream && S.stream.getVideoTracks()[0]) {   // foto de leitura na resolução total do sensor (o lacre fica com muito mais pontos que no quadro do vídeo)
+          try { cheia = new window.ImageCapture(S.stream.getVideoTracks()[0]).takePhoto().then(function (b) { return createImageBitmap(b); }).then(function (bm) { var k = document.createElement('canvas'); k.width = bm.width; k.height = bm.height; k.getContext('2d').drawImage(bm, 0, 0); return k; }); } catch (e) { cheia = null; }
+        }
         carimbar(c, [fmt(quando), cap.texto + ' · ' + (v.placa_i || v.rota) + ' · rota ' + v.rota, g.latitude.toFixed(5) + ', ' + g.longitude.toFixed(5) + '  (±' + Math.round(g.accuracy) + ' m)']);
         cap.geo = g; cap.quando = quando; cap.canvas = c;
         document.getElementById('prev').src = c.toDataURL('image/jpeg', 0.5);
         document.getElementById('prev').classList.remove('hide'); vd.classList.add('hide'); camMsg('');
         var gd = document.getElementById('guia'); if (gd) gd.classList.add('hide'); tirar.classList.add('hide'); document.getElementById('acoes').classList.remove('hide'); document.getElementById('comp').classList.remove('hide');
-        parar();
-        if (cap.lacre) lerLacre(limpa);
+        if (cap.lacre) { var ler = function () { return (cheia || Promise.resolve(null)).then(function (k) { return k || limpa; }, function () { return limpa; }); }; ler().then(function (k) { parar(); lerLacre(k); }); } else parar();
       }, function (e) { camMsg(''); tirar.disabled = false; msg(e); });
     });
     document.getElementById('refazer').addEventListener('click', function () { telaCamera(cap); });
