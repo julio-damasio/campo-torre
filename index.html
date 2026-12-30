@@ -196,7 +196,12 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
   }
   function tem(f, tipo, loja) { return f.filter(function (x) { return x.tipo === tipo && (tipo !== 'Lacre loja' || x.loja === loja); })[0]; }   // só o lacre de loja tem número de ordem
   function tag(t, c) { return '<span class="tag ' + (c || '') + '">' + esc(t) + '</span>'; }
-  function avisoFila() { var e = S.aviso ? '<p class="err" role="alert">' + esc(S.aviso) + '</p>' : ''; S.aviso = ''; return e + (S.fila.length ? '<p class="fila">' + S.fila.length + (S.fila.length > 1 ? ' registros esperando' : ' registro esperando') + ' internet. Eles são enviados sozinhos.</p>' : ''); }
+  function avisoFila() {   // fila parada por erro do servidor não é falta de internet: diz o motivo e não culpa a rede
+    var aviso = S.aviso || (S.fila.length && S.servidor ? 'Servidor com problema: ' + S.servidor : ''), n = S.fila.length; S.aviso = '';
+    var e = aviso ? '<p class="err" role="alert">' + esc(aviso) + '</p>' : '';
+    if (!n) return e;
+    return e + '<p class="fila">' + n + (n > 1 ? ' registros ainda não enviados' : ' registro ainda não enviado') + (S.servidor ? '. Ficam guardados neste celular e o app tenta de novo sozinho.' : '. Sem internet, ficam guardados neste celular e são enviados sozinhos.') + '</p>';
+  }
 
   function telaLista() {
     S.tela = 'lista';
@@ -258,7 +263,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
     html += passos.map(function (p) {
       var agora_ = p.i === prox;
       return '<div class="passo ' + (p.ok ? 'feito' : agora_ ? 'agora' : '') + '"><div class="dot">' + (p.ok ? '✓' : '') + '</div><div style="flex:1"><b>Saí da ' + esc(p.loja) + '</b><div class="hint">' +
-        (p.ult ? 'Foto do último lacre · volta ao CD' : 'Foto do lacre da próxima loja') + (p.ok && p.ok.lacre ? ' · lacre ' + esc(p.ok.lacre) : '') + (p.ok && p.ok.pendente ? ' · esperando internet' : '') + '</div>' +
+        (p.ult ? 'Foto do último lacre · volta ao CD' : 'Foto do lacre da próxima loja') + (p.ok && p.ok.lacre ? ' · lacre ' + esc(p.ok.lacre) : '') + (p.ok && p.ok.pendente ? ' · ainda não enviado' : '') + '</div>' +
         (agora_ ? '<button class="btn p" type="button" data-i="' + p.i + '" data-u="' + (p.ult ? 1 : 0) + '" data-l="' + esc(p.loja) + '">Tirar foto do lacre</button>' : '') + '</div></div>';
     }).join('');
     html += vol ? '<div class="ok"><b>✓ Viagem encerrada</b></div>' : prox === 0 ? '<p class="hint">Aguardando o manobrista confirmar a volta.</p>' : '';
@@ -377,6 +382,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
     S.enviando = true; var q = S.fila[0], corpo = {}; Object.keys(q).forEach(function (k) { corpo[k] = q[k]; }); corpo.token = S.token;
     api(corpo).then(function (j) {
       S.enviando = false;
+      if (j.ok) S.servidor = '';
       if (!j.ok && (j.erro === 'viagem' || j.erro === 'loja')) {   // a lista pode estar atrasada ou ter virado o dia: não perde a foto, tenta de novo mais tarde
         S.aviso = (ERROS[j.erro] || 'Registro recusado.') + ' (' + q.tipo + '). Vamos tentar de novo.';
         S.fila.push(S.fila.shift()); salvarFila(); setTimeout(esvaziar, 120000); return redesenhar();
@@ -387,9 +393,9 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
         return carregar(false).then(function () { redesenhar(); esvaziar(); });
       }
       if (j.erro === 'sessao') return sair();
-      if (j.erro === 'falha' && j.detalhe) { S.aviso = 'Servidor com problema: ' + j.detalhe; redesenhar(); }   // mostra o motivo em vez de repetir calado
+      if (j.erro === 'falha' && j.detalhe) { S.servidor = j.detalhe; redesenhar(); }   // mostra o motivo em vez de repetir calado
       setTimeout(esvaziar, 15000);   // limite ou servidor ocupado: tenta de novo
-    }, function () { S.enviando = false; setTimeout(esvaziar, 15000); });
+    }, function () { S.enviando = false; S.servidor = ''; setTimeout(esvaziar, 15000); });
   }
   window.addEventListener('online', esvaziar);
 
