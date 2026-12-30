@@ -79,11 +79,6 @@ function criar(opts) {
     avancar(ms) { relogio.agora += ms; },
     iniciar() { vm.runInContext('iniciar()', ctx); return planilhas[props.PLANILHA_ID]; },
     planilha() { return planilhas[props.PLANILHA_ID]; },
-    criarUsuario(usuario, senha) {
-      const u = JSON.parse(props.USUARIOS || '{}'), sal = 'abcd1234';
-      u[usuario] = sal + ':' + crypto.createHash('sha256').update(sal + senha).digest('hex');
-      props.USUARIOS = JSON.stringify(u);
-    },
     chamar(corpo) { const r = ctx.doPost({ postData: { contents: JSON.stringify(corpo) } }); return JSON.parse(r.conteudo); },
     /** Escreve a lista do dia como a Torre faria (tudo texto). */
     gravarViagens(linhas) {

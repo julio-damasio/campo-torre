@@ -16,7 +16,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), assert
     await ctx.addInitScript(`window.BarcodeDetector = class { static getSupportedFormats() { return Promise.resolve(['code_128', 'ean_13']); } detect() { ${leitor.replace('return', 'return Promise.resolve(') .replace(/;$/, ');')} } };`);
     const p = await b.contexts()[0] && await ctx.newPage();
     await p.goto(`http://localhost:${srv.address().port}/`);
-    await p.click('#bm'); await p.fill('#u', 'x'); await p.fill('#s', 'y'); await p.click('#ent');
+    await p.click('#bm'); await p.fill('#u', 'Ana'); await p.click('#ent');
     await p.locator('.lin').first().click(); await p.click('#a2');
     assert.ok(await p.locator('#guia').isVisible(), 'moldura visível na câmera do lacre');
     await p.waitForSelector('#tirar:not([disabled])', { timeout: 8000 }); await p.click('#tirar'); await p.waitForSelector('#lacreBox:not(.hide)');

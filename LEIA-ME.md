@@ -2,7 +2,7 @@
 
 Página para o celular: `https://julio-damasio.github.io/campo-torre/`
 
-**Manobrista** (usuário e senha): vê todos os CDs de hoje, toca na linha da rota e registra **Encosta** (foto da doca), **Foto do lacre** (saída do CD) e **Confirmar volta** (só liga depois que o motorista fotografa o último lacre).
+**Manobrista** (digita o nome, sem senha): vê todos os CDs de hoje, toca na linha da rota e registra **Encosta** (foto da doca), **Foto do lacre** (saída do CD) e **Confirmar volta** (só liga depois que o motorista fotografa o último lacre).
 **Motorista** (só a placa, sem senha): vê a própria viagem e fotografa o lacre a cada saída de loja (o da próxima) e o último lacre da volta.
 Ninguém digita número de viagem: a lista do dia vem da Torre. A foto sai com horário e local escritos nela, e o botão **Compartilhar foto** manda a mesma foto para o WhatsApp (no iPhone e no Android o aparelho abre a lista de aplicativos; se não abrir, segure na foto para copiar ou salvar).
 
@@ -24,7 +24,7 @@ As 12 colunas de sempre não mudam. Entram no fim: `papel, tipo, loja, ordem`. T
 1. Manobrista entra e vê a rota de ensaio. 2. Encosta com foto. 3. Foto do lacre da saída. 4. Motorista entra pela placa e fotografa o lacre de cada loja e o último. 5. Manobrista confirma a volta. Conferir as linhas na aba Ensaio.
 
 ## Segurança e riscos aceitos
-- Manobrista: 5 senhas erradas bloqueiam o usuário por 15 minutos; senhas só como hash; apague a senha do código depois de `criarUsuario`.
+- Manobrista entra só com o nome (decisão de 30/12, por enquanto). Risco: quem tiver o link entra e registra em nome de qualquer pessoa.
 - Motorista: **só a placa** (decisão do dono do produto, 29/12). Quem souber uma placa de hoje consegue registrar no lugar dele; proteção = bloqueio do celular. Limite: 5 tentativas por placa e 100 no total a cada 15 minutos.
 - Manobrista vê todos os CDs por enquanto (separar por CD fica como pendência de segurança).
 - Foto em pasta privada do Drive de quem publicou o script. Sem nome de pessoa: o manobrista é o código de usuário e o motorista é a placa.
