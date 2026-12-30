@@ -1,20 +1,33 @@
-# Campo · registro do motorista (doca e lacre)
+# Campo v2 · manobrista e motorista
 
-Página para o celular do manobrista: `https://julio-damasio.github.io/campo-torre/`
+Página para o celular: `https://julio-damasio.github.io/campo-torre/`
 
-O manobrista entra com usuário e senha, escolhe **Cheguei na doca** ou **Liberação do baú** ou **Cheguei de volta ao CD**, digita o número da viagem e tira a foto na hora (só pela câmera). A foto sai com horário e local escritos nela. Na liberação, a página lê o número do lacre na foto e o motorista só confere. O Monitoramento justifica atraso dentro da Torre; o motorista não preenche checklist, PGR nem atraso.
+**Manobrista** (usuário e senha): vê todos os CDs de hoje, toca na linha da rota e registra **Encosta** (foto da doca), **Foto do lacre** (saída do CD) e **Confirmar volta** (só liga depois que o motorista fotografa o último lacre).
+**Motorista** (só a placa, sem senha): vê a própria viagem e fotografa o lacre a cada saída de loja (o da próxima) e o último lacre da volta.
+Ninguém digita número de viagem: a lista do dia vem da Torre. A foto sai com horário e local escritos nela, e o botão **Compartilhar foto** manda a mesma foto para o WhatsApp (no iPhone e no Android o aparelho abre a lista de aplicativos; se não abrir, segure na foto para copiar ou salvar).
 
-O horário vale o do servidor do Google (a página corrige o relógio do celular e o script guarda a diferença em `desvio_s`).
+O horário vale o do servidor do Google (a página corrige o relógio do celular; o script guarda a diferença em `desvio_s`).
 
-## Ligar (uma vez)
-1. Siga os passos do topo de `campo_api.gs` (Apps Script na conta do Júlio): `iniciar`, `criarUsuario` para cada motorista e implantar como App da Web.
-2. Cole o endereço `/exec` em `config.js` (`API_URL`) e salve na `main` (o Pages republica sozinho). Enquanto estiver vazio, a página funciona em modo teste (com aviso em todas as telas) e não envia nada.
-3. Compartilhe a planilha "Torre C&A · Respostas do campo" como Leitor com a conta de serviço da Torre e coloque o ID dela no segredo `[campo]` da Torre.
+## De onde vem a lista do dia
+A Torre grava a aba **Viagens do dia** na planilha "Torre C&A · Respostas do campo" (colunas em `campo_api.gs`, `COLUNAS_VIAGENS`). O script só aceita registro de viagem que está nessa aba **para hoje**. Sem a aba preenchida, a lista fica vazia e o motorista não entra.
 
-## Segurança
-- Sem o login o script recusa tudo; 5 senhas erradas bloqueiam o usuário por 15 minutos.
-- Senhas ficam só como hash no script. Não há nome de pessoa nem CPF: o motorista é o código de usuário.
-- A foto vai para uma pasta privada do Drive de quem publicou o script.
+## Registros (aba Respostas)
+As 12 colunas de sempre não mudam. Entram no fim: `papel, tipo, loja, ordem`. Tipos: `Encosta`, `Lacre CD` (aparece como "Liberação" em `momento`), `Lacre loja`, `Ultimo lacre`, `Volta`. Repetir o mesmo registro (mesma viagem, tipo e loja) não grava de novo.
 
-## Publicar a página (uma vez)
-Em Settings > Pages deste repositório: Source "Deploy from a branch", Branch `main`, pasta `/ (root)`. O repositório é público e só tem a página do campo; nada da Torre. O código da Torre (privado) só lê a planilha de respostas.
+## Ligar a v2 (só o dono do produto)
+1. Apps Script "App C&A": cole o `campo_api.gs` novo, execute `prepararV2`, implante **nova versão** (o `/exec` continua o mesmo).
+2. Compartilhe a planilha do campo como **Editor** com a conta `bi-ca-publicador` (a Torre grava a lista) e como Leitor com a `bi-ca-leitura`.
+3. **Ensaio**: em Propriedades do script, crie `ENSAIO_IDS` com os números das viagens de teste (separados por vírgula). Essas viagens gravam na aba **Ensaio** (a Torre não lê), com faixa "ENSAIO" na tela. Apague a propriedade para encerrar.
+4. Enquanto `config.js` tiver `API_URL` vazio a página roda em modo teste, com dados fictícios, e não envia nada.
+
+## Roteiro de aceite (ensaio, 5 passos)
+1. Manobrista entra e vê a rota de ensaio. 2. Encosta com foto. 3. Foto do lacre da saída. 4. Motorista entra pela placa e fotografa o lacre de cada loja e o último. 5. Manobrista confirma a volta. Conferir as linhas na aba Ensaio.
+
+## Segurança e riscos aceitos
+- Manobrista: 5 senhas erradas bloqueiam o usuário por 15 minutos; senhas só como hash; apague a senha do código depois de `criarUsuario`.
+- Motorista: **só a placa** (decisão do dono do produto, 29/12). Quem souber uma placa de hoje consegue registrar no lugar dele; proteção = bloqueio do celular. Limite: 5 tentativas por placa e 100 no total a cada 15 minutos.
+- Manobrista vê todos os CDs por enquanto (separar por CD fica como pendência de segurança).
+- Foto em pasta privada do Drive de quem publicou o script. Sem nome de pessoa: o manobrista é o código de usuário e o motorista é a placa.
+
+## Testes (no computador, sem tocar no Google)
+`node --test testes/api.test.js` roda o `campo_api.gs` num Apps Script de mentira. `node testes/tela.test.js` abre a página de verdade (precisa do Playwright) e percorre os dois caminhos, em claro e escuro, com a internet caindo no meio.
