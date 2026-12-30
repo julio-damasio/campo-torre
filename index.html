@@ -47,6 +47,8 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
 .cam{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center}
 .cam video{width:100%;height:100%;object-fit:cover;display:block}.cam img{width:100%;height:100%;object-fit:contain;display:block}
 .cam .msg{position:absolute;inset:auto 8px 8px 8px;background:rgba(0,31,64,.82);color:#fff;font-size:14px;padding:6px 10px;border-radius:8px}
+.guia{position:absolute;left:8%;right:8%;top:34%;height:22%;border:3px dashed var(--mint);border-radius:10px;pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,.28)}
+.guia span{position:absolute;left:0;right:0;top:-30px;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 3px #000}
 .hide{display:none!important}
 .row{display:flex;gap:12px}.row>*{flex:1}
 .back{background:none;border:0;color:var(--link);font:500 16px var(--font);padding:4px 0;min-height:40px;text-align:left;cursor:pointer;align-self:flex-start}
@@ -292,7 +294,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
   function telaCamera(cap) {
     var v = viagem(S.sel); S.cap = cap; S.tela = 'camera';
     tela('<button class="back" type="button" id="vol">‹ Cancelar</button><div id="msg"></div>' +
-      '<div class="cam" id="cam"><video id="vid" playsinline muted autoplay></video><img id="prev" class="hide" alt="Foto tirada"><div class="msg" id="camMsg">Abrindo a câmera…</div></div>' +
+      '<div class="cam" id="cam"><video id="vid" playsinline muted autoplay></video><img id="prev" class="hide" alt="Foto tirada">' + (cap.lacre ? '<div class="guia" id="guia"><span>Encaixe o lacre aqui: código de barras e número</span></div>' : '') + '<div class="msg" id="camMsg">Abrindo a câmera…</div></div>' +
       '<button id="tirar" class="btn p" type="button" disabled>Tirar foto</button>' +
       '<div id="lacreBox" class="hide"><label for="lacre">Número do lacre</label><input id="lacre" type="text" inputmode="text" autocomplete="off" maxlength="40"><p class="hint" id="lacreDica"></p></div>' +
       '<div class="row hide" id="acoes"><button id="refazer" class="btn" type="button">Refazer</button><button id="enviar" class="btn p" type="button">Enviar</button></div>' +
@@ -317,13 +319,13 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
         var esc_ = Math.min(1, 1600 / Math.max(vd.videoWidth, vd.videoHeight)), c = document.createElement('canvas');
         c.width = Math.round(vd.videoWidth * esc_); c.height = Math.round(vd.videoHeight * esc_);
         c.getContext('2d').drawImage(vd, 0, 0, c.width, c.height);
-        var limpa = document.createElement('canvas'); limpa.width = c.width; limpa.height = c.height; limpa.getContext('2d').drawImage(c, 0, 0);
+        var limpa = document.createElement('canvas'); limpa.width = vd.videoWidth; limpa.height = vd.videoHeight; limpa.getContext('2d').drawImage(vd, 0, 0);   // a leitura do lacre usa a imagem inteira da câmera, sem reduzir
         var quando = agora();
         carimbar(c, [fmt(quando), cap.texto + ' · ' + (v.placa_i || v.rota) + ' · rota ' + v.rota, g.latitude.toFixed(5) + ', ' + g.longitude.toFixed(5) + '  (±' + Math.round(g.accuracy) + ' m)']);
         cap.geo = g; cap.quando = quando; cap.canvas = c;
         document.getElementById('prev').src = c.toDataURL('image/jpeg', 0.5);
         document.getElementById('prev').classList.remove('hide'); vd.classList.add('hide'); camMsg('');
-        tirar.classList.add('hide'); document.getElementById('acoes').classList.remove('hide'); document.getElementById('comp').classList.remove('hide');
+        var gd = document.getElementById('guia'); if (gd) gd.classList.add('hide'); tirar.classList.add('hide'); document.getElementById('acoes').classList.remove('hide'); document.getElementById('comp').classList.remove('hide');
         parar();
         if (cap.lacre) lerLacre(limpa);
       }, function (e) { camMsg(''); tirar.disabled = false; msg(e); });
@@ -387,18 +389,54 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
       var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s);
     });
   }
+  var FORMATOS_BARRAS = ['code_128', 'code_39', 'code_93', 'itf', 'codabar', 'ean_13', 'ean_8', 'upc_a'];
+  function numeroDe(texto) {   // o número do lacre: a maior sequência de 5 a 12 dígitos
+    var nums = (String(texto).match(/\d{5,12}/g) || []).sort(function (a, b) { return b.length - a.length; });
+    return nums[0] || '';
+  }
+  function lerBarras(canvas) {   // código de barras do lacre, pelo leitor do próprio aparelho (Chrome no Android); sem ele, segue para a leitura do número
+    if (!window.BarcodeDetector) return Promise.resolve('');
+    return BarcodeDetector.getSupportedFormats().then(function (sup) {
+      var f = FORMATOS_BARRAS.filter(function (x) { return sup.indexOf(x) >= 0; });
+      return f.length ? new BarcodeDetector({ formats: f }).detect(canvas) : [];
+    }).then(function (r) { for (var i = 0; i < r.length; i++) { var n = numeroDe(r[i].rawValue); if (n) return n; } return ''; }, function () { return ''; });
+  }
+  function girar(c, graus) {   // lacre inclinado: gira o recorte para o texto ficar na horizontal
+    if (!graus) return c;
+    var r = graus * Math.PI / 180, w = c.width, h = c.height, nw = Math.round(Math.abs(w * Math.cos(r)) + Math.abs(h * Math.sin(r))), nh = Math.round(Math.abs(w * Math.sin(r)) + Math.abs(h * Math.cos(r)));
+    var o = document.createElement('canvas'); o.width = nw; o.height = nh; var x = o.getContext('2d'); x.fillStyle = '#808080'; x.fillRect(0, 0, nw, nh);
+    x.translate(nw / 2, nh / 2); x.rotate(r); x.drawImage(c, -w / 2, -h / 2); return o;
+  }
+  function recorte(canvas, inverter) {   // a faixa do meio (onde fica a moldura), ampliada, em tons de cinza e com contraste
+    var w = canvas.width, h = canvas.height, x0 = Math.round(w * .04), y0 = Math.round(h * .28), cw = w - 2 * x0, ch = Math.round(h * .34);
+    var k = Math.min(3, 2200 / cw), c = document.createElement('canvas'); c.width = Math.round(cw * k); c.height = Math.round(ch * k);
+    var x = c.getContext('2d'); x.drawImage(canvas, x0, y0, cw, ch, 0, 0, c.width, c.height);
+    var d = x.getImageData(0, 0, c.width, c.height), p = d.data, lo = 255, hi = 0, i, g;
+    for (i = 0; i < p.length; i += 4) { g = (p[i] * 3 + p[i + 1] * 6 + p[i + 2]) / 10; p[i] = g; if (g < lo) lo = g; if (g > hi) hi = g; }
+    var esc_ = hi > lo ? 255 / (hi - lo) : 1;
+    for (i = 0; i < p.length; i += 4) { g = (p[i] - lo) * esc_; if (inverter) g = 255 - g; p[i] = p[i + 1] = p[i + 2] = g; p[i + 3] = 255; }
+    x.putImageData(d, 0, 0); return c;
+  }
+  function lerNumero(canvas) {   // número escrito: recorte do meio, em vários ângulos e nos dois contrastes; vale o primeiro com 6+ dígitos, senão o mais longo
+    var plano = [[0, 0], [0, 1], [-35, 0], [35, 0], [-20, 0], [20, 0], [-45, 0], [45, 0], [-35, 1], [35, 1]];
+    return carregarOCR().then(function () { return window.Tesseract.createWorker('eng'); }).then(function (w) {
+      var melhor = '', base = [recorte(canvas, false), recorte(canvas, true)];
+      return w.setParameters({ tessedit_char_whitelist: '0123456789', tessedit_pageseg_mode: '6' }).then(function () {
+        return plano.reduce(function (acc, pl) { return acc.then(function (ja) {
+          if (ja) return ja;
+          return w.recognize(girar(base[pl[1]], pl[0])).then(function (r) { var n = numeroDe(r.data.text); if (n.length > melhor.length) melhor = n; return n.length >= 6 ? n : ''; });
+        }); }, Promise.resolve(''));
+      }).then(function (n) { w.terminate(); return n || melhor; }, function (e) { w.terminate(); throw e; });
+    });
+  }
   function lerLacre(canvas) {
     var box = document.getElementById('lacreBox'), dica = document.getElementById('lacreDica'), inp = document.getElementById('lacre');
     box.classList.remove('hide'); dica.textContent = 'Lendo o número na foto…';
-    var limite = new Promise(function (_, no) { setTimeout(no, 30000); });
-    Promise.race([carregarOCR().then(function () { return window.Tesseract.createWorker('eng'); }).then(function (w) {
-      return w.setParameters({ tessedit_char_whitelist: '0123456789', tessedit_pageseg_mode: '11' }).then(function () { return w.recognize(canvas); })
-        .then(function (r) { w.terminate(); return r.data.text; }, function (e) { w.terminate(); throw e; });
-    }), limite]).then(function (texto) {
-      var nums = (String(texto).match(/\d{5,}/g) || []).sort(function (a, b) { return b.length - a.length; });
-      if (nums.length && !inp.value) { inp.value = nums[0]; dica.textContent = 'Li este número na foto. Confira com o lacre e corrija se precisar.'; }
-      else dica.textContent = 'Não consegui ler o número na foto. Digite o número do lacre.';
-    }, function () { dica.textContent = 'Não consegui ler o número na foto. Digite o número do lacre.'; });
+    var limite = new Promise(function (_, no) { setTimeout(no, 35000); });
+    function achou(n, como) { if (n && !inp.value) { inp.value = n; dica.textContent = 'Li ' + como + '. Confira com o lacre e corrija se precisar.'; return true; } return !!n; }
+    Promise.race([lerBarras(canvas).then(function (n) { return achou(n, 'o código de barras') ? n : lerNumero(canvas).then(function (m) { achou(m, 'o número na foto'); return m; }); }), limite]).then(function (n) {
+      if (!n && !inp.value) dica.textContent = 'Não consegui ler o número na foto. Digite o número do lacre.';
+    }, function () { if (!inp.value) dica.textContent = 'Não consegui ler o número na foto. Digite o número do lacre.'; });
   }
 
   /* ---------- início ---------- */
