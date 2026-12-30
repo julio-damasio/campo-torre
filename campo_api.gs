@@ -7,8 +7,7 @@
  * PUBLICAR / ATUALIZAR (uma vez; só o dono do produto, na conta dele):
  *  1. script.google.com > projeto "App C&A" > cole este arquivo no lugar do anterior.
  *  2. Execute a função  prepararV2  (cria as abas "Viagens do dia" e "Ensaio" e as colunas novas da aba Respostas). Não apaga nada.
- *  3. Usuário do manobrista: troque USUARIO e SENHA dentro de  criarUsuario , execute, e depois APAGUE a senha do código.
- *     NUNCA crie uma versão/implantação com a senha escrita no código. O motorista não tem senha: entra só com a placa.
+ *  3. Não há usuário nem senha: o manobrista entra digitando o nome e o motorista entra com a placa (decisão do dono do produto, 30/12).
  *  4. Implantar > Gerenciar implantações > editar > Nova versão (o endereço /exec continua o mesmo).
  *  5. Compartilhe a planilha "Torre C&A · Respostas do campo" como Leitor com a conta bi-ca-leitura e como Editor com a bi-ca-publicador.
  *  ENSAIO: em Configurações do projeto > Propriedades do script, crie ENSAIO_IDS com os números de viagem de teste separados por vírgula.
@@ -82,29 +81,15 @@ function garantirCabecalho(aba, colunas) {
   return atual;
 }
 
-/** Edite USUARIO e SENHA, execute, e depois apague a senha daqui. Rode de novo para trocar a senha. Só para o manobrista. */
-function criarUsuario() {
-  var USUARIO = 'm01', SENHA = 'TROQUE-AQUI';
-  if (!/^[a-z0-9._-]{2,20}$/.test(USUARIO) || SENHA.length < 8 || SENHA === 'TROQUE-AQUI') throw new Error('Defina USUARIO (a-z, 0-9) e uma SENHA de 8+ caracteres.');
-  var p = props(), u = JSON.parse(p.getProperty('USUARIOS') || '{}');
-  var sal = Utilities.getUuid().slice(0, 8);
-  u[USUARIO] = sal + ':' + sha(sal + SENHA);
-  p.setProperty('USUARIOS', JSON.stringify(u));
-  Logger.log('Usuário ' + USUARIO + ' salvo.');
-}
-function removerUsuario() {
-  var USUARIO = 'm01';
-  var p = props(), u = JSON.parse(p.getProperty('USUARIOS') || '{}');
-  delete u[USUARIO]; p.setProperty('USUARIOS', JSON.stringify(u));
-}
-
 /* ---------- sessão ---------- */
 function assinar(usuario, exp, papel) {
   var msg = usuario + '|' + exp + '|' + papel;
   var mac = Utilities.computeHmacSha256Signature(msg, props().getProperty('SEGREDO'));
   return Utilities.base64EncodeWebSafe(msg) + '.' + Utilities.base64EncodeWebSafe(mac);
 }
-/** {usuario, papel} ou null. Manobrista removido: a sessão cai na hora. */
+/** Nome digitado: letras, espaço, ponto, apóstrofo e hífen, de 2 a 40. Começa com letra (não vira fórmula na planilha). */
+var NOME_OK = /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ .'-]{1,39}$/;
+/** {usuario, papel} ou null. */
 function validar(token) {
   try {
     var partes = String(token).split('.');
@@ -113,7 +98,7 @@ function validar(token) {
     if (m.length !== 3 || assinar(m[0], m[1], m[2]) !== token) return null;
     if (Number(m[1]) < Date.now()) return null;
     if (m[2] === 'manobrista') {
-      if (!JSON.parse(props().getProperty('USUARIOS') || '{}')[m[0]]) return null;
+      if (!NOME_OK.test(m[0])) return null;
       return { usuario: m[0], papel: 'manobrista' };
     }
     if (m[2] === 'motorista' && /^placa:[A-Z0-9]{7}$/.test(m[0])) return { usuario: m[0], papel: 'motorista', placa: m[0].slice(6) };
@@ -121,17 +106,12 @@ function validar(token) {
   } catch (e) { return null; }
 }
 
+/** Manobrista: só o nome, sem senha, por enquanto (decisão do dono do produto, 30/12). Risco: quem tiver o link entra e registra em nome de qualquer pessoa. */
 function login(p) {
-  var usuario = String(p.usuario || '').toLowerCase().trim();
-  var cache = CacheService.getScriptCache(), chave = 'f_' + usuario;
-  if (Number(cache.get(chave) || 0) >= 5) return {ok: false, erro: 'bloqueado'};
-  var u = JSON.parse(props().getProperty('USUARIOS') || '{}')[usuario];
-  var ok = false;
-  if (u) { var s = u.split(':'); ok = sha(s[0] + String(p.senha || '')) === s[1]; }
-  if (!ok) { cache.put(chave, String(Number(cache.get(chave) || 0) + 1), 900); return {ok: false, erro: 'credenciais'}; }
-  cache.remove(chave);
+  var nome = String(p.usuario || '').replace(/\s+/g, ' ').trim();
+  if (!NOME_OK.test(nome)) return {ok: false, erro: 'nome'};
   var exp = Date.now() + VALIDADE_H * 3600 * 1000;
-  return {ok: true, token: assinar(usuario, exp, 'manobrista'), papel: 'manobrista', servidor_ms: Date.now()};
+  return {ok: true, token: assinar(nome, exp, 'manobrista'), papel: 'manobrista', usuario: nome, servidor_ms: Date.now()};
 }
 
 /** Motorista: só a placa, sem senha (decisão do dono do produto, 29/12). Risco: outra pessoa pode lançar no lugar dele. */

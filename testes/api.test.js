@@ -7,7 +7,7 @@ const dataHoje = (g) => g.ctx.Utilities.formatDate(new Date(g.relogio.agora), 'A
 
 function montar() {
   const g = criar({ agora: Date.UTC(2026, 11, 30, 15, 0, 0) });   // 30/12/2026 12:00 em São Paulo
-  g.iniciar(); g.criarUsuario('m01', 'senha-boa-123');
+  g.iniciar();
   const d = dataHoje(g), at = d + ' 11:50:00';
   // atualizado_em, data, id_viagem, cd, rota, placa_i, placa_ii, prev_carregamento, ordem_parada, loja
   g.gravarViagens([
@@ -21,7 +21,7 @@ function montar() {
   ]);
   return g;
 }
-const mano = (g) => g.chamar({ acao: 'login', usuario: 'm01', senha: 'senha-boa-123' }).token;
+const mano = (g) => g.chamar({ acao: 'login', usuario: 'Ana Teste' }).token;
 const moto = (g, placa) => g.chamar({ acao: 'entrar_placa', placa }).token;
 const gps = { latitude: -23.59, longitude: -46.8, precisao_m: 11, cliente_ms: 1 };
 const env = (g, token, extra) => g.chamar(Object.assign({ acao: 'enviar', token, foto: FOTO }, gps, extra));
@@ -45,11 +45,11 @@ test('cabeçalho antigo de 12 colunas ganha as 4 novas no fim, sem mexer nas ant
   assert.deepStrictEqual(resp.v[0].slice(12), ['papel', 'tipo', 'loja', 'ordem']);
 });
 
-test('login do manobrista: certo, errado e bloqueio após 5 erros', () => {
+test('manobrista entra só com o nome; nome vazio, com número, fórmula ou "placa:" não entra', () => {
   const g = montar();
-  assert.strictEqual(g.chamar({ acao: 'login', usuario: 'm01', senha: 'senha-boa-123' }).ok, true);
-  for (let i = 0; i < 5; i++) assert.strictEqual(g.chamar({ acao: 'login', usuario: 'm01', senha: 'errada' }).erro, 'credenciais');
-  assert.strictEqual(g.chamar({ acao: 'login', usuario: 'm01', senha: 'senha-boa-123' }).erro, 'bloqueado');
+  const r = g.chamar({ acao: 'login', usuario: '  Ana   Teste ' });
+  assert.strictEqual(r.ok, true); assert.strictEqual(r.usuario, 'Ana Teste');
+  for (const ruim of ['', 'a', 'm01', '=SOMA(A1)', 'placa:ABC1D23', 'Ana|x', 'x'.repeat(41)]) assert.strictEqual(g.chamar({ acao: 'login', usuario: ruim }).erro, 'nome', ruim);
 });
 
 test('motorista entra só com a placa: placa_i, placa_ii, minúscula e com traço', () => {
@@ -83,15 +83,13 @@ test('lista do dia: manobrista vê tudo de hoje; motorista só a sua placa; loja
   assert.strictEqual(m.atualizado_em.endsWith('11:50:00'), true);
 });
 
-test('token adulterado, vencido ou de usuário removido cai na hora', () => {
+test('token adulterado ou vencido cai na hora', () => {
   const g = montar(); const t = mano(g);
   assert.strictEqual(g.chamar({ acao: 'viagens', token: t.slice(0, -3) + 'abc' }).erro, 'sessao');
   assert.strictEqual(g.chamar({ acao: 'viagens', token: 'lixo' }).erro, 'sessao');
   const tm = moto(g, 'ABC1D23');
   g.avancar(15 * 3600 * 1000);
   assert.strictEqual(g.chamar({ acao: 'viagens', token: tm }).erro, 'sessao');
-  const g2 = montar(); const t2 = mano(g2); g2.props.USUARIOS = '{}';
-  assert.strictEqual(g2.chamar({ acao: 'viagens', token: t2 }).erro, 'sessao');
 });
 
 test('permissões: manobrista não manda lacre de loja; motorista não manda encosta', () => {
@@ -126,7 +124,7 @@ test('jornada completa: encosta, lacre do CD, lacre de cada loja, último lacre 
   assert.strictEqual(col(l[4], 'loja'), 'Loja 102'); assert.strictEqual(col(l[4], 'ordem'), 2);
   assert.strictEqual(col(l[5], 'loja'), 'Loja 103'); assert.strictEqual(col(l[5], 'tipo'), 'Ultimo lacre');
   assert.strictEqual(col(l[6], 'momento'), 'Retorno', 'a Torre já lê Retorno como chegada ao CD'); assert.strictEqual(col(l[6], 'papel'), 'manobrista'); assert.strictEqual(col(l[6], 'foto_url'), '');
-  assert.strictEqual(col(l[1], 'usuario'), 'm01'); assert.strictEqual(col(l[3], 'usuario'), 'placa:ABC1D23');
+  assert.strictEqual(col(l[1], 'usuario'), 'Ana Teste'); assert.strictEqual(col(l[3], 'usuario'), 'placa:ABC1D23');
   const v = g.chamar({ acao: 'viagens', token: D }).viagens[0];
   assert.deepStrictEqual(v.feitos.map((f) => f.tipo).sort(), ['Encosta', 'Lacre CD', 'Lacre loja', 'Lacre loja', 'Ultimo lacre', 'Volta']);
 });
@@ -144,7 +142,7 @@ test('foto inválida, sem GPS e limite por hora', () => {
   assert.strictEqual(env(g, M, { tipo: 'Encosta', id_viagem: '9301226', foto: 'AAAA' }).erro, 'foto');
   assert.strictEqual(env(g, M, { tipo: 'Encosta', id_viagem: '9301226', latitude: 0, longitude: 0 }).erro, 'local');
   assert.strictEqual(linhas(g, 'Respostas'), 0);
-  g.ctx.CacheService.getScriptCache().put('n_m01_' + g.ctx.Utilities.formatDate(new Date(g.relogio.agora), 'America/Sao_Paulo', 'yyyyMMddHH'), '40', 3600);
+  g.ctx.CacheService.getScriptCache().put('n_Ana Teste_' + g.ctx.Utilities.formatDate(new Date(g.relogio.agora), 'America/Sao_Paulo', 'yyyyMMddHH'), '40', 3600);
   assert.strictEqual(env(g, M, { tipo: 'Encosta', id_viagem: '9301226' }).erro, 'limite');
 });
 

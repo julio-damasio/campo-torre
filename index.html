@@ -131,28 +131,27 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
   document.getElementById('sair').addEventListener('click', sair);
 
   function telaInicio() {
-    tela('<p class="hint">Quem está usando?</p><button class="btn big" type="button" id="bm">Manobrista<small>Usuário e senha</small></button><button class="btn big" type="button" id="bd">Motorista<small>Só a placa do veículo</small></button>', 'Campo');
+    tela('<p class="hint">Quem está usando?</p><button class="btn big" type="button" id="bm">Manobrista<small>Entra com o seu nome</small></button><button class="btn big" type="button" id="bd">Motorista<small>Só a placa do veículo</small></button>', 'Campo');
     document.getElementById('bm').addEventListener('click', function () { telaLogin(); });
     document.getElementById('bd').addEventListener('click', function () { telaPlaca(); });
   }
   function telaLogin(erro) {
     tela('<button class="back" type="button" id="vol">‹ Voltar</button>' + (erro ? '<p class="err" role="alert">' + esc(erro) + '</p>' : '') +
-      '<div><label for="u">Usuário</label><input id="u" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></div>' +
-      '<div><label for="s">Senha</label><input id="s" type="password" autocomplete="current-password"></div>' +
+      '<div><label for="u">Seu nome</label><input id="u" type="text" autocomplete="name" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="40"></div>' +
       '<button id="ent" class="btn p" type="button">Entrar</button>', 'Manobrista');
     document.getElementById('vol').addEventListener('click', telaInicio);
     var ent = document.getElementById('ent');
     function ir() {
-      var u = document.getElementById('u').value.trim().toLowerCase(), s = document.getElementById('s').value;
-      if (!u || !s) return telaLogin('Digite o usuário e a senha.');
+      var u = document.getElementById('u').value.replace(/\s+/g, ' ').trim();
+      if (u.length < 2) return telaLogin('Digite o seu nome.');
       ent.disabled = true; ent.textContent = 'Entrando…';
-      api({ acao: 'login', usuario: u, senha: s }).then(function (j) {
-        if (!j.ok) return telaLogin(j.erro === 'bloqueado' ? 'Muitas tentativas. Espere 15 minutos.' : 'Usuário ou senha incorretos.');
-        S.token = j.token; S.usuario = u; S.papel = 'manobrista'; guardar(); carregar(true);
+      api({ acao: 'login', usuario: u }).then(function (j) {
+        if (!j.ok) return telaLogin('Digite o nome só com letras.');
+        S.token = j.token; S.usuario = j.usuario || u; S.papel = 'manobrista'; guardar(); carregar(true);
       }, function () { telaLogin('Sem conexão. Tente de novo.'); });
     }
     ent.addEventListener('click', ir);
-    document.getElementById('s').addEventListener('keydown', function (e) { if (e.key === 'Enter') ir(); });
+    document.getElementById('u').addEventListener('keydown', function (e) { if (e.key === 'Enter') ir(); });
   }
   function telaPlaca(erro) {
     tela('<button class="back" type="button" id="vol">‹ Voltar</button>' + (erro ? '<p class="err" role="alert">' + esc(erro) + '</p>' : '') +

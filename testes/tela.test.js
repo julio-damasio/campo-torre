@@ -8,7 +8,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
 
 (async () => {
   const g = criar({ agora: Date.now() });
-  g.iniciar(); g.criarUsuario('m01', 'senha-boa-123');
+  g.iniciar();
   const d = g.ctx.Utilities.formatDate(new Date(g.relogio.agora), 'America/Sao_Paulo', 'dd/MM/yyyy'), at = d + ' 06:00:00';
   g.gravarViagens([
     [at, d, '1027301226', 'CDJ', '1027', 'ABC1D23', '', '06:00', '1', 'Loja 101'], [at, d, '1027301226', 'CDJ', '1027', 'ABC1D23', '', '06:00', '2', 'Loja 102'], [at, d, '1027301226', 'CDJ', '1027', 'ABC1D23', '', '06:00', '3', 'Loja 103'],
@@ -48,9 +48,9 @@ fs.mkdirSync(SHOTS, { recursive: true });
     await p.screenshot({ path: `${SHOTS}/${esquema}-1-inicio.png` });
 
     // ---- manobrista
-    await p.click('#bm'); await p.fill('#u', 'm01'); await p.fill('#s', 'errada'); await p.click('#ent');
-    await p.waitForSelector('.err'); assert.match(await p.textContent('.err'), /incorretos/);
-    await p.fill('#u', 'm01'); await p.fill('#s', 'senha-boa-123'); await p.click('#ent');
+    await p.click('#bm'); await p.fill('#u', 'x1'); await p.click('#ent');
+    await p.waitForSelector('.err'); assert.match(await p.textContent('.err'), /só com letras/);
+    await p.fill('#u', 'Ana Teste'); await p.click('#ent');
     await p.waitForSelector('.lin'); assert.strictEqual(await p.locator('.lin').count(), 3, 'manobrista vê as 3 viagens');
     await p.screenshot({ path: `${SHOTS}/${esquema}-2-lista-manobrista.png` });
     await p.locator('.lin', { hasText: 'ABC1D23' }).click();
@@ -83,7 +83,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
     await p.waitForSelector('.passo.feito >> nth=2'); await p.waitForFunction(() => document.body.textContent.includes('Aguardando o manobrista'));
     await p.click('#sair');
     // manobrista confirma a volta
-    await p.click('#bm'); await p.fill('#u', 'm01'); await p.fill('#s', 'senha-boa-123'); await p.click('#ent');
+    await p.click('#bm'); await p.fill('#u', 'Ana Teste'); await p.click('#ent');
     await p.locator('.lin', { hasText: 'ABC1D23' }).click(); await p.waitForSelector('#a3:not([disabled])');
     await p.click('#a3'); await p.waitForFunction(() => document.querySelector('#a3') && document.querySelector('#a3').textContent.includes('Volta confirmada'));
     await p.screenshot({ path: `${SHOTS}/${esquema}-8-volta.png` });
