@@ -189,10 +189,10 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
   function viagem(id) { return S.lista.filter(function (v) { return v.id === id; })[0]; }
   function feitos(v) {   // o que o servidor já tem + o que está na fila deste aparelho
     var f = (v.feitos || []).slice();
-    S.fila.forEach(function (q) { if (q.id_viagem === v.id) f.push({ tipo: q.tipo, ordem: q.ordem || 0, lacre: q.lacre || '', pendente: true }); });
+    S.fila.forEach(function (q) { if (q.id_viagem === v.id) f.push({ tipo: q.tipo, loja: q.loja || '', ordem: q.ordem || 0, lacre: q.lacre || '', pendente: true }); });
     return f;
   }
-  function tem(f, tipo, ordem) { return f.filter(function (x) { return x.tipo === tipo && (tipo !== 'Lacre loja' || (Number(x.ordem) || 0) === ordem); })[0]; }   // só o lacre de loja tem número de ordem
+  function tem(f, tipo, loja) { return f.filter(function (x) { return x.tipo === tipo && (tipo !== 'Lacre loja' || x.loja === loja); })[0]; }   // só o lacre de loja tem número de ordem
   function tag(t, c) { return '<span class="tag ' + (c || '') + '">' + esc(t) + '</span>'; }
   function avisoFila() { var e = S.aviso ? '<p class="err" role="alert">' + esc(S.aviso) + '</p>' : ''; S.aviso = ''; return e + (S.fila.length ? '<p class="fila">' + S.fila.length + (S.fila.length > 1 ? ' registros esperando' : ' registro esperando') + ' internet. Eles são enviados sozinhos.</p>' : ''); }
 
@@ -202,9 +202,9 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
     var html = avisoFila() + '<p class="hint">' + (S.papel === 'manobrista' ? 'Todos os CDs' : 'Suas viagens') + ' · atualizado ' + esc(S.atualizado ? S.atualizado.slice(11, 16) : '—') + ' <button class="back" type="button" id="atu" style="min-height:32px;display:inline">Atualizar</button></p>';
     if (!l.length) html += '<p class="info">Nenhuma viagem na lista de hoje. Se esperava uma, avise o Monitoramento.</p>';
     html += l.map(function (v) {
-      var f = feitos(v), ult = tem(f, 'Ultimo lacre', 0), volta = tem(f, 'Volta', 0);
+      var f = feitos(v), ult = tem(f, 'Ultimo lacre'), volta = tem(f, 'Volta');
       return '<button class="lin" type="button" data-id="' + esc(v.id) + '"><span><b>' + esc(v.placa_i || 'SEM PLACA') + (v.placa_ii ? ' + ' + esc(v.placa_ii) : '') + '</b><br><span class="m">rota ' + esc(v.rota) + ' · ' + esc(v.cd) + ' · prev. ' + esc(v.prev || '—') + (v.ensaio ? ' · ENSAIO' : '') + '</span></span><span>' +
-        tag('Encosta', tem(f, 'Encosta', 0) ? 'ok' : '') + tag('Lacre', tem(f, 'Lacre CD', 0) ? 'ok' : '') + tag('Volta', volta ? 'ok' : ult ? 'w' : '') + '</span></button>';
+        tag('Encosta', tem(f, 'Encosta') ? 'ok' : '') + tag('Lacre', tem(f, 'Lacre CD') ? 'ok' : '') + tag('Volta', volta ? 'ok' : ult ? 'w' : '') + '</span></button>';
     }).join('');
     tela(html, S.papel === 'manobrista' ? 'Viagens de hoje' : 'Suas viagens');
     document.getElementById('atu').addEventListener('click', function () { carregar(true); });
@@ -222,7 +222,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
   function telaAcoes() {
     S.tela = 'acoes';
     var v = viagem(S.sel); if (!v) return telaLista();
-    var f = feitos(v), enc = tem(f, 'Encosta', 0), lac = tem(f, 'Lacre CD', 0), ult = tem(f, 'Ultimo lacre', 0), vol = tem(f, 'Volta', 0);
+    var f = feitos(v), enc = tem(f, 'Encosta'), lac = tem(f, 'Lacre CD'), ult = tem(f, 'Ultimo lacre'), vol = tem(f, 'Volta');
     var btn = function (id, feito, t, s, cls) { return '<button class="btn big ' + (feito ? 'feito ' : '') + (cls || '') + '" type="button" id="' + id + '"' + (feito ? ' disabled' : '') + '>' + (feito ? '✓ ' : '') + t + '<small>' + s + '</small></button>'; };
     tela('<button class="back" type="button" id="vol">‹ Voltar</button>' + avisoFila() +
       '<p class="hint">Rota ' + esc(v.rota) + ' · ' + esc(v.cd) + ' · prev. ' + esc(v.prev || '—') + (v.placa_i ? '' : ' · sem placa ainda') + '</p>' +
@@ -244,15 +244,15 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
   function telaMotorista() {
     S.tela = 'motorista';
     var v = viagem(S.sel); if (!v) return telaLista();
-    var f = feitos(v), n = v.lojas.length, vol = tem(f, 'Volta', 0), prox = 0;
+    var f = feitos(v), n = v.lojas.length, vol = tem(f, 'Volta'), prox = 0;
     var passos = v.lojas.map(function (l, i) {
-      var ult = i === n - 1, ok = tem(f, ult ? 'Ultimo lacre' : 'Lacre loja', ult ? 0 : i + 1);
+      var ult = i === n - 1, ok = tem(f, ult ? 'Ultimo lacre' : 'Lacre loja', l.loja);
       return { i: i + 1, ult: ult, loja: l.loja, ok: ok };
     });
     for (var k = 0; k < passos.length; k++) if (!passos[k].ok) { prox = k + 1; break; }
     var html = avisoFila() + '<p class="hint">Rota ' + esc(v.rota) + ' · ' + esc(v.cd) + ' · prev. ' + esc(v.prev || '—') + '</p>' +
-      '<div>' + tag('Encosta', tem(f, 'Encosta', 0) ? 'ok' : '') + tag('Lacre do CD', tem(f, 'Lacre CD', 0) ? 'ok' : '') + tag('Volta', vol ? 'ok' : tem(f, 'Ultimo lacre', 0) ? 'w' : '') + '</div>';
-    if (!tem(f, 'Lacre CD', 0)) html += '<p class="info">O lacre da saída do CD é registrado pelo manobrista. Siga quando o baú estiver lacrado.</p>';
+      '<div>' + tag('Encosta', tem(f, 'Encosta') ? 'ok' : '') + tag('Lacre do CD', tem(f, 'Lacre CD') ? 'ok' : '') + tag('Volta', vol ? 'ok' : tem(f, 'Ultimo lacre') ? 'w' : '') + '</div>';
+    if (!tem(f, 'Lacre CD')) html += '<p class="info">O lacre da saída do CD é registrado pelo manobrista. Siga quando o baú estiver lacrado.</p>';
     html += passos.map(function (p) {
       var agora_ = p.i === prox;
       return '<div class="passo ' + (p.ok ? 'feito' : agora_ ? 'agora' : '') + '"><div class="dot">' + (p.ok ? '✓' : '') + '</div><div style="flex:1"><b>Saí da ' + esc(p.loja) + '</b><div class="hint">' +
@@ -266,7 +266,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
     var go = $t.querySelector('[data-i]');
     if (go) go.addEventListener('click', function () {
       var ult = go.getAttribute('data-u') === '1';
-      telaCamera({ tipo: ult ? 'Ultimo lacre' : 'Lacre loja', ordem: ult ? 0 : Number(go.getAttribute('data-i')), titulo: ult ? 'Último lacre' : 'Lacre da próxima loja', texto: ult ? 'ULTIMO LACRE' : 'LACRE ' + go.getAttribute('data-l'), lacre: true });
+      telaCamera({ tipo: ult ? 'Ultimo lacre' : 'Lacre loja', ordem: ult ? 0 : Number(go.getAttribute('data-i')), loja: go.getAttribute('data-l'), titulo: ult ? 'Último lacre' : 'Lacre da próxima loja', texto: ult ? 'ULTIMO LACRE' : 'LACRE ' + go.getAttribute('data-l'), lacre: true });
     });
     S.timer = setInterval(function () { carregar(false).then(redesenhar); }, 60000);
   }
@@ -336,7 +336,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
       cap.canvas.toBlob(function (blob) {
         var fr = new FileReader();
         fr.onload = function () {
-          colocar({ tipo: cap.tipo, id_viagem: v.id, ordem: cap.ordem || 0, lacre: lac, foto: String(fr.result).split(',')[1], latitude: cap.geo.latitude, longitude: cap.geo.longitude, precisao_m: cap.geo.accuracy, cliente_ms: cap.quando });
+          colocar({ tipo: cap.tipo, id_viagem: v.id, ordem: cap.ordem || 0, loja: cap.loja || '', lacre: lac, foto: String(fr.result).split(',')[1], latitude: cap.geo.latitude, longitude: cap.geo.longitude, precisao_m: cap.geo.accuracy, cliente_ms: cap.quando });
           S.cap = null; S.papel === 'manobrista' ? telaAcoes() : telaMotorista();
         };
         fr.readAsDataURL(blob);
@@ -357,7 +357,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
   /* ---------- fila de envio (não perde registro sem internet, não duplica) ---------- */
   function salvarFila() { try { localStorage.setItem(FILA, JSON.stringify(S.fila)); } catch (e) { /* sem espaço: segue só na memória */ } }
   function colocar(item) {
-    item.acao = 'enviar'; item.chave = item.id_viagem + '|' + item.tipo + '|' + (item.ordem || 0);
+    item.acao = 'enviar'; item.chave = item.id_viagem + '|' + item.tipo + '|' + (item.tipo === 'Lacre loja' ? item.loja : '');
     S.fila = S.fila.filter(function (q) { return q.chave !== item.chave; }); S.fila.push(item); salvarFila(); esvaziar();
   }
   function esvaziar() {
@@ -365,7 +365,11 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
     S.enviando = true; var q = S.fila[0], corpo = {}; Object.keys(q).forEach(function (k) { corpo[k] = q[k]; }); corpo.token = S.token;
     api(corpo).then(function (j) {
       S.enviando = false;
-      if (j.ok || ['viagem', 'permissao', 'loja', 'foto', 'lacre', 'local', 'sem_ultimo_lacre'].indexOf(j.erro) >= 0) {
+      if (!j.ok && (j.erro === 'viagem' || j.erro === 'loja')) {   // a lista pode estar atrasada ou ter virado o dia: não perde a foto, tenta de novo mais tarde
+        S.aviso = (ERROS[j.erro] || 'Registro recusado.') + ' (' + q.tipo + '). Vamos tentar de novo.';
+        S.fila.push(S.fila.shift()); salvarFila(); setTimeout(esvaziar, 120000); return redesenhar();
+      }
+      if (j.ok || ['permissao', 'foto', 'lacre', 'local', 'sem_ultimo_lacre'].indexOf(j.erro) >= 0) {
         S.fila.shift(); salvarFila();
         if (!j.ok) S.aviso = (ERROS[j.erro] || 'Registro recusado.') + ' (' + q.tipo + ')';
         return carregar(false).then(function () { redesenhar(); esvaziar(); });

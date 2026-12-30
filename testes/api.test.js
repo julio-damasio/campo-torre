@@ -144,7 +144,7 @@ test('foto inválida, sem GPS e limite por hora', () => {
   assert.strictEqual(env(g, M, { tipo: 'Encosta', id_viagem: '9301226', foto: 'AAAA' }).erro, 'foto');
   assert.strictEqual(env(g, M, { tipo: 'Encosta', id_viagem: '9301226', latitude: 0, longitude: 0 }).erro, 'local');
   assert.strictEqual(linhas(g, 'Respostas'), 0);
-  g.props.USUARIOS; for (let i = 0; i < 40; i++) g.ctx.CacheService.getScriptCache().put('n_m01', '40', 3600);
+  g.ctx.CacheService.getScriptCache().put('n_m01_' + g.ctx.Utilities.formatDate(new Date(g.relogio.agora), 'America/Sao_Paulo', 'yyyyMMddHH'), '40', 3600);
   assert.strictEqual(env(g, M, { tipo: 'Encosta', id_viagem: '9301226' }).erro, 'limite');
 });
 
@@ -179,4 +179,20 @@ test('a lista só vale para hoje e muda quando a Torre grava de novo (cache de 2
   assert.strictEqual(g.chamar({ acao: 'viagens', token: M }).viagens.length, 3, 'ainda no cache');
   g.avancar(21000);
   assert.strictEqual(g.chamar({ acao: 'viagens', token: M }).viagens.length, 4);
+});
+
+test('lacre vai para a loja pelo NOME: se a lista mudou, não cai na loja errada nem some como repetido', () => {
+  const g = montar(), D = moto(g, 'ABC1D23'), id = '1027301226';
+  assert.strictEqual(env(g, D, { tipo: 'Lacre loja', id_viagem: id, loja: 'Loja 101', ordem: 1, lacre: '1' }).ok, true);
+  // a Torre retira a Loja 101 da lista; a Loja 102 passa a ser a 1ª
+  const d = dataHoje(g), at = d + ' 12:00:00';
+  g.gravarViagens([[at, d, id, 'CDJ', '1027', 'ABC1D23', '', '06:00', '1', 'Loja 102'], [at, d, id, 'CDJ', '1027', 'ABC1D23', '', '06:00', '2', 'Loja 103']]);
+  const r = env(g, D, { tipo: 'Lacre loja', id_viagem: id, loja: 'Loja 102', ordem: 1, lacre: '2' });
+  assert.strictEqual(r.ok, true); assert.notStrictEqual(r.repetido, true, 'a Loja 102 não é repetida da 101');
+  assert.strictEqual(env(g, D, { tipo: 'Lacre loja', id_viagem: id, loja: 'Loja 101', lacre: '3' }).erro, 'loja', 'loja que saiu da lista é recusada');
+});
+
+test('limite de envios é por hora de verdade (1 envio a cada 12 min não bloqueia)', () => {
+  const g = montar(), M = mano(g);
+  for (let i = 0; i < 12; i++) { assert.notStrictEqual(env(g, M, { tipo: 'Encosta', id_viagem: i % 2 ? '9301226' : '1151301226' }).erro, 'limite'); g.avancar(12 * 60000); g.gravarViagens(g.planilha().getSheetByName('Viagens do dia').v.slice(1)); }
 });

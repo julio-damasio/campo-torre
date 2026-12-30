@@ -62,7 +62,7 @@ function prepararV2() {
     var aba = ss.getSheetByName(nome) || ss.insertSheet(nome);
     garantirCabecalho(aba, COLUNAS);
     aba.setFrozenRows(1);
-    aba.getRange('D:E').setNumberFormat('@');   // ID da viagem e lacre como texto (não perde zero à esquerda)
+    aba.getRange('A:A').setNumberFormat('@'); aba.getRange('D:E').setNumberFormat('@'); aba.getRange('O:O').setNumberFormat('@');   // ID da viagem e lacre como texto (não perde zero à esquerda)
   });
   var v = ss.getSheetByName(ABA_VIAGENS) || ss.insertSheet(ABA_VIAGENS);
   garantirCabecalho(v, COLUNAS_VIAGENS);
@@ -243,7 +243,10 @@ function enviar(p, sess) {
   if (sess.papel === 'motorista' && viagem.placa_i !== sess.placa && viagem.placa_ii !== sess.placa) return {ok: false, erro: 'viagem'};
   var loja = '', ordem = '';
   if (tipo === 'Lacre loja' || tipo === 'Ultimo lacre') {
-    var n = tipo === 'Ultimo lacre' ? viagem.lojas.length : Number(p.ordem);
+    var n = 0;
+    if (tipo === 'Ultimo lacre') n = viagem.lojas.length;
+    else if (p.loja) { viagem.lojas.forEach(function (l, i) { if (l.loja === String(p.loja)) n = i + 1; }); }   // pela loja: se a lista mudou, a foto não vai para a loja errada
+    else n = Number(p.ordem);
     if (!(n >= 1 && n <= viagem.lojas.length)) return {ok: false, erro: 'loja'};
     if (tipo === 'Lacre loja' && n >= viagem.lojas.length) return {ok: false, erro: 'loja'};   // a última loja usa "Ultimo lacre"
     loja = viagem.lojas[n - 1].loja; ordem = n;
@@ -254,7 +257,7 @@ function enviar(p, sess) {
   var semFoto = !!SEM_FOTO[tipo];
   if (!semFoto && (p.latitude === '' || p.longitude === '' || p.latitude == null || p.longitude == null || !isFinite(lat) || !isFinite(lon) ||
       Math.abs(lat) > 90 || Math.abs(lon) > 180 || (lat === 0 && lon === 0))) return {ok: false, erro: 'local'};
-  var cache = CacheService.getScriptCache(), chaveLimite = 'n_' + sess.usuario;
+  var cache = CacheService.getScriptCache(), chaveLimite = 'n_' + sess.usuario + '_' + Utilities.formatDate(new Date(), TZ, 'yyyyMMddHH');
   if (Number(cache.get(chaveLimite) || 0) >= 40) return {ok: false, erro: 'limite'};   // no máximo 40 envios por hora por usuário
   var bytes = null;
   if (!semFoto) {
@@ -266,7 +269,7 @@ function enviar(p, sess) {
   if (!lock.tryLock(20000)) return {ok: false, erro: 'ocupado'};   // antes de criar a foto: não sobra arquivo sem linha
   try {
     // repetido (mesma viagem, mesmo tipo, mesma loja): não grava de novo nem cria outra foto
-    var ja = (feitosHoje([idv])[idv] || []).some(function (f) { return f.tipo === tipo && (Number(f.ordem) || 0) === (Number(ordem) || 0); });
+    var ja = (feitosHoje([idv])[idv] || []).some(function (f) { return f.tipo === tipo && (tipo !== 'Lacre loja' || f.loja === loja); });   // lacre de loja repete por loja; os demais, por viagem e tipo
     if (ja) return {ok: true, repetido: true};
     if (tipo === 'Volta' && !(feitosHoje([idv])[idv] || []).some(function (f) { return f.tipo === 'Ultimo lacre'; })) return {ok: false, erro: 'sem_ultimo_lacre'};
     cache.put(chaveLimite, String(Number(cache.get(chaveLimite) || 0) + 1), 3600);
