@@ -307,6 +307,7 @@ function doPost(e) {
     if (p.acao === 'enviar') return resp(enviar(p, sess));
     return resp({ok: false, erro: 'acao'});
   } catch (err) {
-    return resp({ok: false, erro: 'falha'});
+    console.error(String(err && err.stack || err));   // aparece em Execuções, no registro da execução
+    return resp({ok: false, erro: 'falha', detalhe: String(err && err.message || err).slice(0, 160)});
   }
 }

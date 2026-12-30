@@ -387,6 +387,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
         return carregar(false).then(function () { redesenhar(); esvaziar(); });
       }
       if (j.erro === 'sessao') return sair();
+      if (j.erro === 'falha' && j.detalhe) { S.aviso = 'Servidor com problema: ' + j.detalhe; redesenhar(); }   // mostra o motivo em vez de repetir calado
       setTimeout(esvaziar, 15000);   // limite ou servidor ocupado: tenta de novo
     }, function () { S.enviando = false; setTimeout(esvaziar, 15000); });
   }
