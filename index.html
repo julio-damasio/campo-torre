@@ -301,6 +301,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
     tela('<button class="back" type="button" id="vol">‹ Cancelar</button><div id="msg"></div>' +
       '<div class="cam" id="cam"><video id="vid" playsinline muted autoplay></video><img id="prev" class="hide" alt="Foto tirada">' + (cap.lacre ? '<div class="guia" id="guia"><span>Encaixe o lacre aqui: código de barras e número</span></div>' : '') + '<div class="msg" id="camMsg">Abrindo a câmera…</div></div>' +
       '<button id="tirar" class="btn p" type="button" disabled>Tirar foto</button>' +
+      (cap.lacre ? '<button id="nativaBtn" class="btn" type="button">Tirar com a câmera do celular</button><input id="nativa" type="file" accept="image/*" capture="environment" class="hide" tabindex="-1" aria-hidden="true">' : '') +
       '<div id="lacreBox" class="hide"><label for="lacre">Número do lacre</label><input id="lacre" type="text" inputmode="text" autocomplete="off" maxlength="40"><p class="hint" id="lacreDica"></p><p class="hint" id="lacreTam"></p></div>' +
       '<div class="row hide" id="acoes"><button id="refazer" class="btn" type="button">Refazer</button><button id="enviar" class="btn p" type="button">Enviar</button></div>' +
       '<button id="comp" class="btn hide" type="button">Compartilhar foto</button><p id="compDica" class="hint hide"></p>',
@@ -334,7 +335,7 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
         cap.geo = g; cap.quando = quando; cap.canvas = c;
         document.getElementById('prev').src = c.toDataURL('image/jpeg', 0.5);
         document.getElementById('prev').classList.remove('hide'); vd.classList.add('hide'); camMsg('');
-        var gd = document.getElementById('guia'); if (gd) gd.classList.add('hide'); tirar.classList.add('hide'); document.getElementById('acoes').classList.remove('hide'); document.getElementById('comp').classList.remove('hide');
+        var gd = document.getElementById('guia'); if (gd) gd.classList.add('hide'); tirar.classList.add('hide'); if (document.getElementById('nativaBtn')) document.getElementById('nativaBtn').classList.add('hide'); document.getElementById('acoes').classList.remove('hide'); document.getElementById('comp').classList.remove('hide');
         if (cap.lacre) { var ler = function () { return (cheia || Promise.resolve(null)).then(function (k) { return k || limpa; }, function () { return limpa; }); }; ler().then(function (k) {
           parar();
           if (k !== limpa) {   // foto de lacre: guarda a versão de alta definição (até 2800 px), carimbada, no lugar da reduzida
@@ -346,6 +347,31 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
         }); } else parar();
       }, function (e) { camMsg(''); tirar.disabled = false; msg(e); });
     });
+    var nb = document.getElementById('nativaBtn');
+    if (nb) {   // só no lacre: a câmera do próprio celular entrega a foto na resolução do sensor e com foco
+      var inp = document.getElementById('nativa');
+      nb.addEventListener('click', function () { msg(''); pedirLocal().then(function () {}, function () {}); inp.click(); });
+      inp.addEventListener('change', function () {
+        var f = inp.files && inp.files[0]; inp.value = '';
+        if (!f) return;
+        if (Date.now() - f.lastModified > 180000) return msg('Essa foto não é de agora. Tire a foto na hora, pela câmera.');   // a tela do celular pode oferecer a galeria: foto antiga não vale
+        camMsg('Pegando o local…'); nb.disabled = tirar.disabled = true;
+        Promise.all([pedirLocal(), createImageBitmap(f)]).then(function (res) {
+          var g = res[0], bm = res[1], k = document.createElement('canvas'); k.width = bm.width; k.height = bm.height; k.getContext('2d').drawImage(bm, 0, 0);
+          var m = Math.min(1, 2800 / Math.max(k.width, k.height)), c = document.createElement('canvas'); c.width = Math.round(k.width * m); c.height = Math.round(k.height * m);
+          c.getContext('2d').drawImage(k, 0, 0, c.width, c.height);
+          var quando = agora();
+          carimbar(c, [fmt(quando), cap.texto + ' · ' + (v.placa_i || v.rota) + ' · rota ' + v.rota, g.latitude.toFixed(5) + ', ' + g.longitude.toFixed(5) + '  (±' + Math.round(g.accuracy) + ' m)']);
+          cap.geo = g; cap.quando = quando; cap.canvas = c;
+          document.getElementById('prev').src = c.toDataURL('image/jpeg', 0.5);
+          document.getElementById('prev').classList.remove('hide'); document.getElementById('vid').classList.add('hide'); camMsg('');
+          var gd = document.getElementById('guia'); if (gd) gd.classList.add('hide'); tirar.classList.add('hide'); nb.classList.add('hide'); document.getElementById('acoes').classList.remove('hide'); document.getElementById('comp').classList.remove('hide');
+          parar();
+          var tam = document.getElementById('lacreTam'); if (tam) tam.textContent = 'Foto lida: ' + k.width + ' × ' + k.height + ' (câmera do celular).';
+          lerLacre(k);
+        }).catch(function (e) { camMsg(''); nb.disabled = false; tirar.disabled = false; msg(typeof e === 'string' ? e : 'Não consegui abrir a foto. Tente de novo.'); });
+      });
+    }
     document.getElementById('refazer').addEventListener('click', function () { telaCamera(cap); });
     document.getElementById('enviar').addEventListener('click', function () {
       var lac = cap.lacre ? document.getElementById('lacre').value.trim() : '';
