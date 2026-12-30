@@ -35,14 +35,14 @@ test('prepararV2 cria as abas e é repetível sem perder dados', () => {
   const resp = ss.getSheetByName('Respostas');
   assert.strictEqual(resp.v[0].slice(0, 12).join(), 'servidor_em,usuario,momento,id_viagem,lacre,foto_url,latitude,longitude,precisao_m,cliente_em,desvio_s,mapa');
   resp.appendRow(['x']); g.ctx.prepararV2();
-  assert.strictEqual(resp.v.length, 2); assert.strictEqual(resp.v[0].length, 16);
+  assert.strictEqual(resp.v.length, 2); assert.strictEqual(resp.v[0].length, 17);
 });
 
 test('cabeçalho antigo de 12 colunas ganha as 4 novas no fim, sem mexer nas antigas', () => {
   const g = criar(); g.iniciar();
   const resp = g.planilha().getSheetByName('Respostas'); resp.v[0] = resp.v[0].slice(0, 12);
   g.ctx.prepararV2();
-  assert.deepStrictEqual(resp.v[0].slice(12), ['papel', 'tipo', 'loja', 'ordem']);
+  assert.deepStrictEqual(resp.v[0].slice(12), ['papel', 'tipo', 'loja', 'ordem', 'doca']);
 });
 
 test('manobrista entra só com o nome; nome vazio, com número, fórmula ou "placa:" não entra', () => {
@@ -198,4 +198,12 @@ test('limite de envios é por hora de verdade (1 envio a cada 12 min não bloque
 test('lacre com zero na frente é guardado como texto', () => {
   const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'campo_api.gs'), 'utf8');
   assert.match(src, /lacre: lacre \? "'" \+ lacre : ''/);
+});
+
+test('encosta guarda o número da doca como texto; nos outros registros a coluna fica vazia', () => {
+  const g = montar(), M = mano(g);
+  assert.strictEqual(env(g, M, { tipo: 'Encosta', id_viagem: '9301226', doca: '09' }).ok, true);
+  assert.strictEqual(env(g, M, { tipo: 'Lacre CD', id_viagem: '9301226', lacre: '0094507', doca: '9' }).ok, true);
+  const v = g.planilha().getSheetByName('Respostas').v, i = v[0].indexOf('doca');
+  assert.strictEqual(v[1][i], '09'); assert.strictEqual(v[2][i], '');
 });

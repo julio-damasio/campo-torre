@@ -19,7 +19,7 @@ var TZ = 'America/Sao_Paulo';
 var ABA_RESP = 'Respostas', ABA_ENSAIO = 'Ensaio', ABA_VIAGENS = 'Viagens do dia';
 // As 12 primeiras colunas não mudam (a Torre lê pelo nome); as novas ficam no fim.
 var COLUNAS = ['servidor_em', 'usuario', 'momento', 'id_viagem', 'lacre', 'foto_url', 'latitude', 'longitude', 'precisao_m', 'cliente_em', 'desvio_s', 'mapa',
-               'papel', 'tipo', 'loja', 'ordem'];
+               'papel', 'tipo', 'loja', 'ordem', 'doca'];
 var COLUNAS_VIAGENS = ['atualizado_em', 'data', 'id_viagem', 'cd', 'rota', 'placa_i', 'placa_ii', 'prev_carregamento', 'ordem_parada', 'loja'];
 var MAX_FOTO = 8 * 1024 * 1024;
 var VALIDADE_H = 14;
@@ -233,6 +233,7 @@ function enviar(p, sess) {
   }
   var lacre = String(p.lacre || '').replace(/[^0-9A-Za-z-]/g, '').slice(0, 40);
   if (LACRE_OBRIGATORIO[tipo] && !lacre) return {ok: false, erro: 'lacre'};
+  var doca = tipo === 'Encosta' ? String(p.doca || '').replace(/[^0-9A-Za-z-]/g, '').slice(0, 10) : '';   // quem obriga é a página; o script aceita registro antigo sem doca
   var lat = Number(p.latitude), lon = Number(p.longitude), prec = Number(p.precisao_m);
   var semFoto = !!SEM_FOTO[tipo];
   if (!semFoto && (p.latitude === '' || p.longitude === '' || p.latitude == null || p.longitude == null || !isFinite(lat) || !isFinite(lon) ||
@@ -269,7 +270,7 @@ function enviar(p, sess) {
     var valores = {servidor_em: carimbo, usuario: sess.usuario, momento: MOMENTO[tipo], id_viagem: idv, lacre: lacre ? "'" + lacre : '', foto_url: link,   // apóstrofo: a planilha guarda como texto e não come o zero da frente
       latitude: semFoto ? '' : lat, longitude: semFoto ? '' : lon, precisao_m: semFoto ? '' : (isFinite(prec) ? Math.round(prec) : ''),
       cliente_em: cliente ? Utilities.formatDate(new Date(cliente), TZ, 'dd/MM/yyyy HH:mm:ss') : '', desvio_s: desvio, mapa: mapa,
-      papel: sess.papel, tipo: tipo, loja: loja, ordem: ordem};
+      papel: sess.papel, tipo: tipo, loja: loja, ordem: ordem, doca: doca ? "'" + doca : ''};
     aba.appendRow(cab.map(function (c) { return valores[c] === undefined ? '' : valores[c]; }));
   } finally { lock.releaseLock(); }
   return {ok: true, servidor_em: carimbo};
