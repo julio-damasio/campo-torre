@@ -445,6 +445,39 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
       return f.length ? new BarcodeDetector({ formats: f }).detect(canvas) : [];
     }).then(function (r) { for (var i = 0; i < r.length; i++) { var n = numeroDe(r[i].rawValue); if (n) return n; } return ''; }, function () { return ''; });
   }
+  /* Leitor próprio de código de barras (zxing-wasm, gratuito, guardado em vendor/): o do aparelho não existe no iPhone e, no Android, não leu o lacre na foto inteira.
+     Varre a foto em janelas pequenas e ampliadas, do meio para as bordas; o código tem dígito de conferência, então ou sai certo ou não sai. */
+  var zx = null;
+  function carregarBarras() {
+    if (!zx) zx = new Promise(function (ok, no) {
+      var s = document.createElement('script'); s.src = 'vendor/zxing-reader.js'; s.onerror = no;
+      s.onload = function () { window.ZXingWASM.prepareZXingModule({ overrides: { locateFile: function (p, pre) { return /\.wasm$/.test(p) ? new window.URL('vendor/zxing_reader.wasm', location.href).href : pre + p; } } }); ok(window.ZXingWASM); };
+      document.head.appendChild(s);
+    }).catch(function (e) { zx = null; throw e; });
+    return zx;
+  }
+  function lerBarrasProprio(canvas) {
+    var W = canvas.width, H = canvas.height, janelas = [], fim = Date.now() + 15000;
+    [[.45, .12, 3], [.5, .06, 3], [.35, .04, 3]].forEach(function (j, vez) {
+      var w = Math.round(W * j[0]), h = Math.round(W * j[1]), lote = [], x, y;
+      for (y = 0; y <= H - h; y += Math.round(h / 2)) for (x = 0; x <= W - w; x += Math.round(w / 4)) lote.push({ x: x, y: y, w: w, h: h, k: j[2], d: Math.abs(y + h / 2 - H * .45) + Math.abs(x + w / 2 - W / 2) });
+      janelas = janelas.concat(lote.sort(function (a, b) { return a.d - b.d; }));
+    });
+    var c = document.createElement('canvas'), ctx = c.getContext('2d', { willReadFrequently: true });
+    return carregarBarras().then(function (Z) {
+      function uma(i) {
+        if (i >= janelas.length || Date.now() > fim) return '';
+        var j = janelas[i];
+        c.width = Math.round(j.w * j.k) + 120; c.height = Math.round(j.h * j.k) + 40; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(canvas, j.x, j.y, j.w, j.h, 60, 20, c.width - 120, c.height - 40);
+        return Z.readBarcodes(ctx.getImageData(0, 0, c.width, c.height), { formats: ['Code128', 'Code39', 'Code93', 'ITF'], tryHarder: true }).then(function (r) {
+          for (var n = 0; n < r.length; n++) { var num = numeroDe(r[n].text); if (num) return num; }
+          return i % 8 === 7 ? new Promise(function (ok) { setTimeout(ok); }).then(function () { return uma(i + 1); }) : uma(i + 1);   // respiro para a tela não travar
+        });
+      }
+      return uma(0);
+    }).catch(function () { return ''; });
+  }
   function girar(c, graus) {   // lacre inclinado: gira o recorte para o texto ficar na horizontal
     if (!graus) return c;
     var r = graus * Math.PI / 180, w = c.width, h = c.height, nw = Math.round(Math.abs(w * Math.cos(r)) + Math.abs(h * Math.sin(r))), nh = Math.round(Math.abs(w * Math.sin(r)) + Math.abs(h * Math.cos(r)));
@@ -476,9 +509,9 @@ input:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--
   function lerLacre(canvas) {
     var box = document.getElementById('lacreBox'), dica = document.getElementById('lacreDica'), inp = document.getElementById('lacre');
     box.classList.remove('hide'); dica.textContent = 'Lendo o número na foto…';
-    var limite = new Promise(function (_, no) { setTimeout(no, 35000); });
+    var limite = new Promise(function (_, no) { setTimeout(no, 50000); });
     function achou(n, como) { if (n && !inp.value) { inp.value = n; dica.textContent = 'Li ' + como + '. Confira com o lacre e corrija se precisar.'; return true; } return !!n; }
-    Promise.race([lerBarras(canvas).then(function (n) { return achou(n, 'o código de barras') ? n : lerNumero(canvas).then(function (m) { achou(m, 'o número na foto'); return m; }); }), limite]).then(function (n) {
+    Promise.race([lerBarras(canvas).then(function (n) { return n || lerBarrasProprio(canvas); }).then(function (n) { return achou(n, 'o código de barras') ? n : lerNumero(canvas).then(function (m) { achou(m, 'o número na foto'); return m; }); }), limite]).then(function (n) {
       if (!n && !inp.value) dica.textContent = 'Não consegui ler o número na foto. Digite o número do lacre.';
     }, function () { if (!inp.value) dica.textContent = 'Não consegui ler o número na foto. Digite o número do lacre.'; });
   }
